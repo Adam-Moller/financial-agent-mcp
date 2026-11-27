@@ -1,55 +1,47 @@
 {
-  "cycle_id": "cycle-seed-001",
-  "generated_at": "2026-11-27T11:25:00-03:00",
-  "executive_regime_summary": "Regime cauteloso em renda variável industrial com dólar pressionado por gargalos marítimos; janela tática favorável para antecipação seletiva de CAPEX dolarizado apenas com hedge cambial ou uso de caixa líquido em USD.",
-  "sector_signals": [
-    {
-      "ticker": "VALE3",
-      "asset_name": "Vale S.A. ON",
-      "sector": "Mineração & Siderurgia",
-      "current_price": 56.40,
-      "currency": "BRL",
-      "liquidation_support_level": 55.80,
-      "distance_to_support_pct": 1.08,
-      "trend_status": "NEAR_LIQUIDATION_SUPPORT",
-      "recommended_treasury_action": "Avaliar redução parcial de exposição tática ou trava de proteção (collar) e realocar excedente para liquidez CDI/Tesouro Selic."
+  "cycle_id": "cycle-0ab08b99",
+  "generated_at": "2026-11-27T18:14:39.908864+00:00",
+  "cycle_number": 1,
+  "fx_rate_applied": 5.85,
+  "fx_source": "PTAX Referencial Demonstrativa (Sandbox)",
+  "executive_summary": "Regime de caixa robusto com liquidez total superior a R$ 322,920.00. Oportunidade confirmada de autofinanciar maquinário de R$ 20.000 via corte de 50% em passagens aéreas e consultorias.",
+  "reports": {
+    "macro_fx": {
+      "agent_name": "Agente de Câmbio & Macro",
+      "status": "ACTIVE_MONITORING",
+      "usd_brl_rate": 5.85,
+      "rate_source": "PTAX Referencial Demonstrativa (Sandbox)",
+      "currency_volatility_score": 6.8,
+      "international_exposure_usd": 5430.0,
+      "international_exposure_brl": 31765.5,
+      "headline": "Dólar cotado a R$ 5.85 com pressão sobre passivo de cartão corporativo (US$ 5.430,00)",
+      "analysis": "A taxa de câmbio (PTAX Referencial Demonstrativa (Sandbox)) requer atenção na fatura do cartão empresarial (US$ 5.430,00 / R$ 31,765.50). Para contratos de fornecedores em dólar (United Airlines e Tectra Inc), sugere-se fixar travas cambiais ou antecipar liquidações usando a reserva em moeda forte no Plaid Money Market.",
+      "recommendation": "Preservar reserva de caixa em USD para honrar compromissos operacionais sem sofrer spread bancário desfavorável."
     },
-    {
-      "ticker": "WEGE3",
-      "asset_name": "WEG S.A. ON",
-      "sector": "Bens de Capital & Automação Industrial",
-      "current_price": 54.90,
-      "currency": "BRL",
-      "liquidation_support_level": 48.00,
-      "distance_to_support_pct": 14.38,
-      "trend_status": "BULLISH_BREAKOUT",
-      "recommended_treasury_action": "Manter posição estrutural; fornecedores de maquinário elétrico sinalizam reajuste de tabela no próximo trimestre."
-    }
-  ],
-  "sentiment_signals": [
-    {
-      "topic": "Crédito Corporativo & Juros Brasil (FinTwit / X / Canais Especializados)",
-      "sources": ["X Financial BR", "TikTok Macro Insights", "Relatórios Tesouraria"],
-      "sentiment_score": -0.42,
-      "momentum_label": "CAUTIOUS",
-      "key_narrative": "Gestores apontam aperto de spreads bancários para capital de giro PJ; consenso favorece autofinanciamento de CAPEX via caixa próprio frente a linhas rotativas caras."
+    "allocation_liquidity": {
+      "agent_name": "Agente de Alocação & Liquidez",
+      "status": "ACTIVE_MONITORING",
+      "operating_cash_brl": 70200.0,
+      "liquidity_reserve_brl": 252720.0,
+      "cd_deposit_recurring_usd": 1000.0,
+      "cd_deposit_recurring_brl": 5850.0,
+      "headline": "3 aportes recorrentes de R$ 5,850.00 detectados em CD DEPOSIT",
+      "analysis": "A tesouraria alocou 3 tranches mensais de US$ 1.000,00 em Certificados de Depósito (`CD DEPOSIT .INITIAL.`). O saldo líquido acumulado em conta garantida e Money Market atinge R$ 252,720.00, oferecendo folga expressiva para liquidez imediata com rendimento atrelado à taxa básica de juros.",
+      "recommendation": "Manter aportes sistemáticos de US$ 1.000/mês para balancear a rentabilidade da tesouraria."
     },
-    {
-      "topic": "Infraestrutura de IA & Cloud Corporativo",
-      "sources": ["X Tech CFOs", "Canais SaaS Metrics"],
-      "sentiment_score": 0.61,
-      "momentum_label": "CONSTRUCTIVE_BULLISH",
-      "key_narrative": "Migração para contratos anuais reservados reduz OPEX recorrente de nuvem entre 18% e 25%."
+    "cost_centers_capex": {
+      "agent_name": "Agente Auditor de Centros de Custo & CAPEX",
+      "status": "ACTIVE_MONITORING",
+      "target_equipment_brl": 20000.0,
+      "target_equipment_name": "Centrífuga Industrial / Maquinário",
+      "payroll_gusto_monthly_brl": 34222.5,
+      "travel_united_quarterly_brl": 8775.0,
+      "tech_tectra_quarterly_brl": 8775.0,
+      "potential_monthly_savings_brl": 2340.0,
+      "payback_months": 8.5,
+      "headline": "Plano de CAPEX: Compra de centrífuga de R$ 20.000 autofinanciada em 8.5 meses",
+      "analysis": "Ao reduzir 50% dos gastos com United Airlines (economia de R$ 1462.50/mês) e renegociar 30% da Tectra Inc (economia de R$ 877.50/mês), liberam-se R$ 2,340.00/mês em caixa livre. Isso permite pagar o equipamento de R$ 20.000 sem comprometer nem 1 real da folha salarial da Gusto Pay (R$ 34,222.50/mês).",
+      "recommendation": "Aprovar plano de aquisição com remanejamento seletivo de despesas comerciais e de consultoria."
     }
-  ],
-  "macro_risks": [
-    {
-      "factor_name": "Frete Marítimo & Gargalos Logísticos em Estreitos Comerciais",
-      "region_or_corridor": "Mar Vermelho / Rotas Ásia-Atlântico",
-      "severity": "HIGH",
-      "fx_impact_bias": "BRL_DEPRECIATION_PRESSURE",
-      "interest_rate_outlook": "Curva DI futura precificando manutenção de juros restritivos no curto prazo.",
-      "capex_implication": "Importação de maquinário e componentes industriais sujeita a atraso de 15-25 dias e volatilidade cambial USD/BRL."
-    }
-  ]
+  }
 }

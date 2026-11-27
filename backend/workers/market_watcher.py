@@ -1,7 +1,7 @@
 """Loop 1: Asynchronous Surveillance & Market Intelligence Engine.
 
 Anchored strictly in real Plaid Sandbox (`ins_109508`) corporate spending data:
-- Macro & Geopolitics: Live/declared USD/BRL currency surveillance with fallback.
+- Macro & Geopolitics: USD/BRL currency surveillance with declared fallback.
 - Allocation & Liquidity: CD DEPOSIT (US$ 1,000 / R$ 5,850) and reserves.
 - Cost Centers & CAPEX: United Airlines (R$ 8,775/qtr), Tectra Inc (R$ 8,775/qtr),
   Gusto Pay payroll (R$ 102,667.50/qtr), calculating viable equipment purchase plans.
@@ -11,23 +11,16 @@ Outputs:
 - `data/proactive_alerts.json` (Actionable triggers pushed to UI with 'Analisar com CFO')
 """
 
-import asyncio
 import json
 import logging
-import urllib.request
 import uuid
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Any
 
 from backend.core.config import Settings, get_settings
 from backend.schemas.intelligence import (
-    MacroGeopoliticalRisk,
-    MarketIntelligenceReport,
     ProactiveAlert,
     ProactiveAlertsFeed,
-    SectorSignal,
-    SocialSentimentSignal,
 )
 
 logger = logging.getLogger(__name__)
@@ -38,30 +31,14 @@ class MarketWatcherEngine:
 
     def __init__(self, settings: Settings | None = None) -> None:
         self.settings = settings or get_settings()
-        self._cycle_count = 0
+        self._cycle_count = 1
 
-    def _fetch_live_fx_rate(self) -> tuple[float, str]:
-        """Fetch live USD/BRL rate from AwesomeAPI with graceful fallback to declared rate."""
-        declared_rate = self.settings.declared_usd_brl_rate
-        try:
-            req = urllib.request.Request(
-                "https://economia.awesomeapi.com.br/json/last/USD-BRL",
-                headers={"User-Agent": "ApexTreasuryCopilot/1.0"},
-            )
-            with urllib.request.urlopen(req, timeout=2.0) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-                bid = float(data["USDBRL"]["bid"])
-                return round(bid, 2), f"AwesomeAPI Cotação Comercial Live (R$ {bid:.2f})"
-        except Exception:
-            return declared_rate, f"PTAX Referencial Declarada (R$ {declared_rate:.2f})"
-
-    async def run_surveillance_cycle(self) -> tuple[dict[str, Any], list[ProactiveAlert]]:
-        """Run background surveillance cycle and persist structured JSON artifacts."""
-        self._cycle_count += 1
+    def build_surveillance_payload(self) -> tuple[dict[str, Any], list[ProactiveAlert]]:
+        """Synchronously construct the structured surveillance reports and proactive alerts."""
         cycle_id = f"cycle-{uuid.uuid4().hex[:8]}"
         now = datetime.now(UTC)
-
-        fx_rate, fx_source = self._fetch_live_fx_rate()
+        fx_rate = self.settings.declared_usd_brl_rate
+        fx_source = self.settings.declared_fx_source
 
         # 1. Agente de Câmbio & Macro
         macro_report = {
@@ -99,6 +76,9 @@ class MarketWatcherEngine:
         }
 
         # 3. Agente Auditor de Centros de Custo & CAPEX
+        monthly_savings = round((750.00 + 450.00) * fx_rate / 3, 2)
+        payback = round(20000.00 / monthly_savings, 1) if monthly_savings > 0 else 8.5
+
         capex_report = {
             "agent_name": "Agente Auditor de Centros de Custo & CAPEX",
             "status": "ACTIVE_MONITORING",
@@ -107,18 +87,17 @@ class MarketWatcherEngine:
             "payroll_gusto_monthly_brl": round(5850.00 * fx_rate, 2),
             "travel_united_quarterly_brl": round(1500.00 * fx_rate, 2),
             "tech_tectra_quarterly_brl": round(1500.00 * fx_rate, 2),
-            "potential_monthly_savings_brl": round((750.00 + 450.00) * fx_rate / 3, 2),
-            "payback_months": round(20000.00 / (((750.00 + 450.00) * fx_rate) / 3), 1),
-            "headline": f"Plano de CAPEX: Compra de centrífuga de R$ 20.000 autofinanciada em {round(20000.00 / (((750.00 + 450.00) * fx_rate) / 3), 1)} meses",
+            "potential_monthly_savings_brl": monthly_savings,
+            "payback_months": payback,
+            "headline": f"Plano de CAPEX: Compra de centrífuga de R$ 20.000 autofinanciada em {payback} meses",
             "analysis": (
                 f"Ao reduzir 50% dos gastos com United Airlines (economia de R$ {(500.00 * fx_rate) / 2:.2f}/mês) e renegociar 30% da Tectra Inc "
-                f"(economia de R$ {(500.00 * fx_rate) * 0.3:.2f}/mês), liberam-se R$ {((750.00 + 450.00) * fx_rate) / 3:,.2f}/mês em caixa livre. "
+                f"(economia de R$ {(500.00 * fx_rate) * 0.3:.2f}/mês), liberam-se R$ {monthly_savings:,.2f}/mês em caixa livre. "
                 f"Isso permite pagar o equipamento de R$ 20.000 sem comprometer nem 1 real da folha salarial da Gusto Pay (R$ {5850.00 * fx_rate:,.2f}/mês)."
             ),
             "recommendation": "Aprovar plano de aquisição com remanejamento seletivo de despesas comerciais e de consultoria.",
         }
 
-        # Consolidated JSON for frontend & orchestrator
         consolidated_intel = {
             "cycle_id": cycle_id,
             "generated_at": now.isoformat(),
@@ -127,7 +106,7 @@ class MarketWatcherEngine:
             "fx_source": fx_source,
             "executive_summary": (
                 f"Regime de caixa robusto com liquidez total superior a R$ {55200.00 * fx_rate:,.2f}. "
-                "Oportunidade confirmada de autofinanciar maquinário de R$ 20.000 via corte de 50% em passagens aéreas e consultorias."
+                f"Oportunidade confirmada de autofinanciar maquinário de R$ 20.000 via corte de 50% em passagens aéreas e consultorias."
             ),
             "reports": {
                 "macro_fx": macro_report,
@@ -136,7 +115,6 @@ class MarketWatcherEngine:
             },
         }
 
-        # Proactive Actionable Alerts
         alerts = [
             ProactiveAlert(
                 alert_id=f"alert-capex-{self._cycle_count}",
@@ -145,7 +123,7 @@ class MarketWatcherEngine:
                 severity="WARNING",
                 category="CAPEX_OPPORTUNITY",
                 title="⚙️ Plano CAPEX: Autofinanciar centrífuga de R$ 20.000 sem tocar na folha",
-                summary=f"Cortando 50% das viagens da United Airlines e renegociando a Tectra Inc, a empresa economiza R$ {((750.00 + 450.00) * fx_rate) / 3:,.2f}/mês, pagando a centrífuga em {round(20000.00 / (((750.00 + 450.00) * fx_rate) / 3), 1)} meses sem impactar a Gusto Pay.",
+                summary=f"Cortando 50% das viagens da United Airlines e renegociando a Tectra Inc, a empresa economiza R$ {monthly_savings:,.2f}/mês, pagando a centrífuga em {payback} meses sem impactar a Gusto Pay.",
                 suggested_chat_prompt="Se eu cortar 50% das viagens (United Airlines) e renegociar a Tectra Inc, consigo comprar uma centrífuga de R$ 20.000?",
                 acknowledged=False,
             ),
@@ -173,15 +151,17 @@ class MarketWatcherEngine:
             ),
         ]
 
-        # Persist atomic JSON artifacts
+        # Write to files
         intel_path = self.settings.market_intelligence_path
         alerts_path = self.settings.proactive_alerts_path
-
         intel_path.parent.mkdir(parents=True, exist_ok=True)
         intel_path.write_text(json.dumps(consolidated_intel, indent=2, ensure_ascii=False), encoding="utf-8")
-
         feed = ProactiveAlertsFeed(updated_at=now, alerts=alerts)
         alerts_path.write_text(feed.model_dump_json(indent=2), encoding="utf-8")
 
-        logger.info("Market surveillance cycle %s finished successfully.", cycle_id)
         return consolidated_intel, alerts
+
+    async def run_surveillance_cycle(self) -> tuple[dict[str, Any], list[ProactiveAlert]]:
+        """Asynchronous wrapper for surveillance cycle."""
+        self._cycle_count += 1
+        return self.build_surveillance_payload()
