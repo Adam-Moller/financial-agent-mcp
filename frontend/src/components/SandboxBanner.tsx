@@ -13,12 +13,12 @@ export const SandboxBanner = ({ usdRate, sourceLabel }: Props) => {
           <AlertTriangle className="w-3.5 h-3.5" />
         </div>
         <div className="leading-tight">
-          <span className="font-semibold text-amber-300">Ambiente de Laboratório:</span> Dados bancários fictícios (Plaid Sandbox <code className="bg-amber-950/80 px-1 py-0.5 rounded text-amber-200 font-mono text-[11px]">ins_109508</code>) • Conversão declarada: <strong>1 USD = R$ {usdRate.toFixed(2)}</strong>.
+          <span className="font-semibold text-amber-300">Ambiente de Demonstração:</span> Dados fictícios (Plaid Sandbox <code className="bg-amber-950/80 px-1 py-0.5 rounded text-amber-200 font-mono text-[11px]">ins_109508</code>) • Cotação declarada: <strong>1 USD = R$ {usdRate.toFixed(2)}</strong> ({sourceLabel}).
         </div>
       </div>
       <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto text-slate-400 font-mono text-[11px]">
         <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-        <span>{sourceLabel}</span>
+        <span>Open Finance Brasil (Pluggy MCP)</span>
       </div>
     </div>
   );

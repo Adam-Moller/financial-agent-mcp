@@ -1,26 +1,37 @@
 {
-  "updated_at": "2026-11-27T11:25:00-03:00",
+  "updated_at": "2026-11-27T18:14:39.908864Z",
   "alerts": [
     {
-      "alert_id": "alert-seed-001",
-      "cycle_id": "cycle-seed-001",
-      "created_at": "2026-11-27T11:25:00-03:00",
-      "severity": "CRITICAL",
-      "category": "LIQUIDATION_RISK",
-      "title": "⚠️ Alerta de Tendência: VALE3 a 1,08% do suporte técnico de liquidação",
-      "summary": "O Agente Setorial detectou aproximação do suporte crítico (R$ 55,80) combinada a sentimento cauteloso e pressão logística externa.",
-      "suggested_chat_prompt": "Analise o alerta de aproximação do suporte de liquidação em VALE3 cruzando com nosso saldo atual de caixa operacional e reserva no Plaid. Qual o plano prudente de realocação sem comprometer a liquidez da empresa?",
+      "alert_id": "alert-capex-1",
+      "cycle_id": "cycle-0ab08b99",
+      "created_at": "2026-11-27T18:14:39.908864Z",
+      "severity": "WARNING",
+      "category": "CAPEX_OPPORTUNITY",
+      "title": "⚙️ Plano CAPEX: Autofinanciar centrífuga de R$ 20.000 sem tocar na folha",
+      "summary": "Cortando 50% das viagens da United Airlines e renegociando a Tectra Inc, a empresa economiza R$ 2,340.00/mês, pagando a centrífuga em 8.5 meses sem impactar a Gusto Pay.",
+      "suggested_chat_prompt": "Se eu cortar 50% das viagens (United Airlines) e renegociar a Tectra Inc, consigo comprar uma centrífuga de R$ 20.000?",
       "acknowledged": false
     },
     {
-      "alert_id": "alert-seed-002",
-      "cycle_id": "cycle-seed-001",
-      "created_at": "2026-11-27T11:25:00-03:00",
-      "severity": "WARNING",
+      "alert_id": "alert-cartao-1",
+      "cycle_id": "cycle-0ab08b99",
+      "created_at": "2026-11-27T18:14:39.908864Z",
+      "severity": "CRITICAL",
+      "category": "MACRO_FX_SHOCK",
+      "title": "💳 Passivo em Cartões: R$ 31,765.50 classificados como dívida",
+      "summary": "A fatura de cartões corporativos totaliza US$ 5.430,00 na Plaid. Na contabilidade bancária, valores positivos de cartão representam passivo exigível a pagar, e não saldo livre disponível.",
+      "suggested_chat_prompt": "Por que o saldo dos cartões de crédito aparece positivo na Plaid?",
+      "acknowledged": false
+    },
+    {
+      "alert_id": "alert-tabelas-1",
+      "cycle_id": "cycle-0ab08b99",
+      "created_at": "2026-11-27T18:14:39.908864Z",
+      "severity": "INFO",
       "category": "CAPEX_OPPORTUNITY",
-      "title": "🏭 Janela de Decisão CAPEX: Pressão Cambial e Logística em Maquinário",
-      "summary": "O Agente Macro & Geopolítica aponta risco de alta em frete internacional e câmbio USD/BRL. Avalie viabilidade de compra à vista vs. preservação de caixa.",
-      "suggested_chat_prompt": "Considerando nosso caixa operacional, reserva de liquidez e fatura atual de cartão corporativo, temos fôlego financeiro seguro para adquirir um novo maquinário de US$ 15.000 agora ou devemos aguardar?",
+      "title": "📊 Auditoria de Custos: Padrões de gasto das 48 transações Plaid",
+      "summary": "Análise consolidada por centro de custo (Gusto Pay, United Airlines, Tectra Inc, CD DEPOSIT) com conversão oficial a R$ 5.85.",
+      "suggested_chat_prompt": "Gere as 3 tabelas de padrões de gasto da empresa em BRL.",
       "acknowledged": false
     }
   ]

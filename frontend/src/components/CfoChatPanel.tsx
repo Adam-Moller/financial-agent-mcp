@@ -59,7 +59,7 @@ export const CfoChatPanel = ({
     {
       id: "welcome-msg",
       sender: "cfo",
-      text: "Olá! Sou o **Apex Treasury & Wealth Copilot**. Estou conectado aos servidores MCP do **Plaid Sandbox (`ins_109508`)** e **Pluggy Open Finance Brasil**, com esteira auditada pelo *Auditor Cara-Crachá*.\n\nComo posso ajudar na tomada de decisão financeira da empresa hoje?",
+      text: "Olá! Sou seu Copiloto de Tesouraria & Alocação de Capital. Já consolidei os saldos das suas contas, os gastos dos cartões por centro de custo e os alertas de câmbio e liquidez. Como posso apoiar sua decisão financeira hoje?",
       timestamp: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
     },
   ]);
@@ -140,7 +140,7 @@ export const CfoChatPanel = ({
               </span>
             </h2>
             <p className="text-[11px] text-slate-400">
-              Pipeline de 4 Agentes com Auditor "Cara-Crachá" e Barreira Determinística
+              Pipeline de 4 Agentes com Compliance &amp; Risk Guard e Barreira Determinística
             </p>
           </div>
         </div>
@@ -212,7 +212,7 @@ export const CfoChatPanel = ({
                       </span>
                       <span className="flex items-center gap-1 text-blue-400 font-semibold">
                         <ShieldCheck className="w-3 h-3" />
-                        Auditor Cara-Crachá: {m.telemetry?.cara_cracha_auditor ?? "APPROVED"}
+                        Compliance Guard: {m.telemetry?.cara_cracha_auditor ?? "APPROVED"}
                       </span>
                       <span className="text-slate-500 flex items-center gap-1">
                         <Clock className="w-3 h-3" />
@@ -252,7 +252,7 @@ export const CfoChatPanel = ({
             </div>
             <div className="bg-slate-950/80 border border-slate-800 px-3.5 py-2 rounded-2xl rounded-tl-xs flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-blue-400 animate-ping" />
-              <span>Orquestrando agentes, consultando Plaid MCP e executando auditoria Cara-Crachá...</span>
+              <span>Analisando fluxo de caixa, cenários de alocação e validando compliance...</span>
             </div>
           </div>
         )}
