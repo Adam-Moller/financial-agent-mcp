@@ -1,5 +1,5 @@
 /**
- * Strict TypeScript contracts mirroring `backend/schemas/` Pydantic v2 models.
+ * Strict TypeScript contracts mirroring backend/schemas/ and API responses.
  */
 
 export type PersonaProfile = "DIDATICO_EXECUTIVO" | "TECNICO_QUANT";
@@ -73,4 +73,43 @@ export interface ChatResponse {
   session_id: string;
   answer_markdown: string;
   telemetry: TelemetryStamp;
+}
+
+export interface IntelligenceReportItem {
+  agent_name: string;
+  status: string;
+  headline: string;
+  analysis: string;
+  recommendation: string;
+  [key: string]: any;
+}
+
+export interface IntelligenceDashboardResponse {
+  kpis: TreasuryKpiSummary;
+  cost_centers: CostCenterSummary[];
+  accounts_summary: {
+    total_accounts: number;
+    operating_cash_brl: number;
+    operating_cash_usd: number;
+    liquidity_reserve_brl: number;
+    liquidity_reserve_usd: number;
+    corporate_card_debt_brl: number;
+    corporate_card_debt_usd: number;
+    net_liquidity_brl: number;
+    net_liquidity_usd: number;
+  };
+  intelligence: {
+    cycle_id: string;
+    generated_at: string;
+    cycle_number: number;
+    fx_rate_applied: number;
+    fx_source: string;
+    executive_summary: string;
+    reports: {
+      macro_fx: IntelligenceReportItem;
+      allocation_liquidity: IntelligenceReportItem;
+      cost_centers_capex: IntelligenceReportItem;
+    };
+  };
+  proactive_alerts: ProactiveAlert[];
 }

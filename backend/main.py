@@ -3,13 +3,16 @@
 Mounts CORS middleware, background Loop 1 watcher lifecycle, and `/api/v1` routers.
 """
 
-from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
-from backend.api.routes import alerts, chat, mcp_status, treasury
+from backend.api.routes import alerts, chat, intelligence, mcp_status, treasury
 from backend.core.config import get_settings
 from backend.core.logging import configure_logging
 
@@ -46,12 +49,9 @@ def create_app() -> FastAPI:
     app.include_router(alerts.router, prefix="/api/v1")
     app.include_router(chat.router, prefix="/api/v1")
     app.include_router(mcp_status.router, prefix="/api/v1")
+    app.include_router(intelligence.router, prefix="/api")
 
     # Serve compiled React frontend if present
-    from pathlib import Path
-    from fastapi.staticfiles import StaticFiles
-    from fastapi.responses import FileResponse
-
     dist_dir = Path(__file__).resolve().parents[1] / "frontend" / "dist"
     if dist_dir.exists():
         app.mount("/assets", StaticFiles(directory=str(dist_dir / "assets")), name="static_assets")
