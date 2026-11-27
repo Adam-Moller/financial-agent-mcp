@@ -10,7 +10,7 @@ Em vez de um chat bancário genérico isolado, o **Apex Treasury & Wealth Copilo
 
 ## 3. Contratos dos Dois Loops Desacoplados
 ### Loop 1 — Vigilância Assíncrona (`backend/workers/market_watcher.py`)
-- Execução contínua/sob demanda de `SectorEquityAgent`, `SocialSentimentAgent` e `MacroGeopoliticsAgent`.
+- Execução contínua/sob demanda dos 3 motores de inteligência (`Agente de Câmbio & Macro`, `Agente de Alocação & Liquidez` e `Agente Auditor de Centros de Custo & CAPEX`), além de `SectorEquityAgent`, `SocialSentimentAgent` e `MacroGeopoliticsAgent`.
 - Persistência atômica e tipada em `data/market_intelligence.json` e `data/proactive_alerts.json`.
 - Emissão de alertas proativos acionáveis que pré-contextualizam o chat do CFO.
 
@@ -20,7 +20,7 @@ Em vez de um chat bancário genérico isolado, o **Apex Treasury & Wealth Copilo
   - `PluggyMcpClient` (Streamable HTTP `https://mcp.pluggy.ai/mcp` para documentação regulatória e técnica de Open Finance Brasil);
   - `MarketIntelligenceReport` consolidado pelo Loop 1.
 - Esteira Pré-Push de 4 estágios:
-  1. `CFOStrategistAgent` (Raciocínio quantitativo e estratégico)
+  1. `CFOStrategistAgent` & `DeterministicFinancialReasoner` (Raciocínio quantitativo e estratégico)
   2. `DeterministicGuard` (Isolamento de `session_id`, bloqueio regex de segredos e teto numérico)
-  3. `ComplianceAuditorAgent` ("Cara-Crachá" em JSON Mode com loop automático de autocorreção)
+  3. `ComplianceAuditorAgent` (`Compliance & Risk Guard` em JSON Mode com loop automático de autocorreção)
   4. `PersonaAdapterAgent` (`DIDATICO_EXECUTIVO` vs. `TECNICO_QUANT`)

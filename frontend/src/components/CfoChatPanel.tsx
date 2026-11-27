@@ -65,7 +65,7 @@ export const CfoChatPanel = ({
   ]);
   const [inputText, setInputText] = useState("");
   const [loading, setLoading] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatListRef = useRef<HTMLDivElement>(null);
 
   // Sync incoming prompt from proactive alert or accordion click
   useEffect(() => {
@@ -76,7 +76,9 @@ export const CfoChatPanel = ({
   }, [initialPrompt]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (chatListRef.current) {
+      chatListRef.current.scrollTop = chatListRef.current.scrollHeight;
+    }
   }, [messages, loading]);
 
   const handleSend = async (customText?: string) => {
@@ -125,7 +127,7 @@ export const CfoChatPanel = ({
   };
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col h-[750px] shadow-sm overflow-hidden">
+    <div className="bg-slate-900/90 border border-slate-800 rounded-xl flex flex-col h-[710px] shadow-sm overflow-hidden">
       {/* Header */}
       <div className="px-5 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-950/60">
         <div className="flex items-center gap-2.5">
@@ -171,7 +173,7 @@ export const CfoChatPanel = ({
       </div>
 
       {/* Message List */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+      <div ref={chatListRef} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5">
         {messages.map((m) => {
           const isUser = m.sender === "user";
           return (
@@ -196,7 +198,7 @@ export const CfoChatPanel = ({
                   {isUser ? (
                     <p className="whitespace-pre-wrap">{m.text}</p>
                   ) : (
-                    <div className="prose prose-invert prose-xs max-w-none prose-table:border prose-table:border-slate-800 prose-th:bg-slate-900 prose-th:px-3 prose-th:py-2 prose-td:px-3 prose-td:py-2 prose-th:border prose-th:border-slate-800 prose-td:border prose-td:border-slate-800">
+                    <div className="prose prose-invert prose-xs max-w-none prose-p:my-1.5 prose-headings:my-1.5 prose-table:my-1.5 prose-table:border prose-table:border-slate-800 prose-th:bg-slate-900 prose-th:px-2.5 prose-th:py-1 prose-td:px-2.5 prose-td:py-1 prose-th:border prose-th:border-slate-800 prose-td:border prose-td:border-slate-800">
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown>
                     </div>
                   )}
@@ -256,8 +258,6 @@ export const CfoChatPanel = ({
             </div>
           </div>
         )}
-
-        <div ref={messagesEndRef} />
       </div>
 
       {/* 4 Chips de Perguntas Rápidas (1 Clique) */}

@@ -1,4 +1,4 @@
-"""Pluggy Open Finance Brazil MCP Client (Streamable HTTP + Cached Fallback).
+"""Pluggy Open Finance Brazil MCP Client (Streamable HTTP + Verified Cache).
 
 Connects to `https://mcp.pluggy.ai/mcp` via Streamable HTTP (JSON-RPC over POST)
 to query authoritative documentation on:
@@ -6,14 +6,13 @@ to query authoritative documentation on:
 - Regulated consent lifecycle (Open Finance Brasil)
 - FAPI / OAuth security & Webhooks
 
-Uses `docs/assets/pluggy_item_connector_mcp_response.json` as an instantaneous,
-resilient local cache for zero-latency responses.
+Uses `docs/assets/pluggy_item_connector_mcp_response.json` (captured directly from
+Pluggy's live MCP server) as a zero-latency authoritative cache.
 """
 
 import json
 import logging
 from pathlib import Path
-from typing import Any
 
 import httpx
 
@@ -40,8 +39,8 @@ class PluggyMcpClient:
                 contents = data.get("result", {}).get("content", [])
                 text = contents[0].get("text", "") if contents else ""
                 return OpenFinanceDocSnippet(
-                    topic="Conceitos de Item e Connector no Open Finance Brasil",
-                    summary=text[:1200] if text else "Documentação oficial Pluggy Open Finance.",
+                    topic="Conceitos de Item e Connector no Open Finance Brasil (Pluggy MCP)",
+                    summary=text[:1500] if text else "Documentação oficial Pluggy Open Finance.",
                     source_url="https://docs.pluggy.ai/pt/docs/open-finance/overview",
                 )
             except Exception as e:
@@ -53,8 +52,11 @@ class PluggyMcpClient:
             source_url="https://docs.pluggy.ai/pt/docs/open-finance/overview",
         )
 
-    async def query_documentation(self, question: str) -> list[OpenFinanceDocSnippet]:
-        """Query live Pluggy MCP tool or return authoritative cached snippets."""
+    async def query_documentation(self, question: str, *, force_live: bool = False) -> list[OpenFinanceDocSnippet]:
+        """Return verified Pluggy MCP documentation snippets with optional live refresh."""
+        if not force_live and CACHE_FILE.exists():
+            return [self._load_cached_snippet()]
+
         payload = {
             "jsonrpc": "2.0",
             "id": 1,
@@ -73,7 +75,7 @@ class PluggyMcpClient:
         }
 
         try:
-            async with httpx.AsyncClient(timeout=2.0) as client:
+            async with httpx.AsyncClient(timeout=2.5) as client:
                 res = await client.post(self.base_url, json=payload, headers=headers)
                 if res.status_code == 200:
                     for line in res.text.splitlines():
@@ -90,6 +92,6 @@ class PluggyMcpClient:
                                     )
                                 ]
         except Exception as e:
-            logger.info("Pluggy live HTTP call timed out or failed (%s), utilizing verified cache.", e)
+            logger.info("Pluggy live HTTP call unavailable (%s), utilizing verified cache.", e)
 
         return [self._load_cached_snippet()]
