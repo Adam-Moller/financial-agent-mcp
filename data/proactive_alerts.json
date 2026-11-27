@@ -1,0 +1,27 @@
+{
+  "updated_at": "2026-11-27T11:25:00-03:00",
+  "alerts": [
+    {
+      "alert_id": "alert-seed-001",
+      "cycle_id": "cycle-seed-001",
+      "created_at": "2026-11-27T11:25:00-03:00",
+      "severity": "CRITICAL",
+      "category": "LIQUIDATION_RISK",
+      "title": "⚠️ Alerta de Tendência: VALE3 a 1,08% do suporte técnico de liquidação",
+      "summary": "O Agente Setorial detectou aproximação do suporte crítico (R$ 55,80) combinada a sentimento cauteloso e pressão logística externa.",
+      "suggested_chat_prompt": "Analise o alerta de aproximação do suporte de liquidação em VALE3 cruzando com nosso saldo atual de caixa operacional e reserva no Plaid. Qual o plano prudente de realocação sem comprometer a liquidez da empresa?",
+      "acknowledged": false
+    },
+    {
+      "alert_id": "alert-seed-002",
+      "cycle_id": "cycle-seed-001",
+      "created_at": "2026-11-27T11:25:00-03:00",
+      "severity": "WARNING",
+      "category": "CAPEX_OPPORTUNITY",
+      "title": "🏭 Janela de Decisão CAPEX: Pressão Cambial e Logística em Maquinário",
+      "summary": "O Agente Macro & Geopolítica aponta risco de alta em frete internacional e câmbio USD/BRL. Avalie viabilidade de compra à vista vs. preservação de caixa.",
+      "suggested_chat_prompt": "Considerando nosso caixa operacional, reserva de liquidez e fatura atual de cartão corporativo, temos fôlego financeiro seguro para adquirir um novo maquinário de US$ 15.000 agora ou devemos aguardar?",
+      "acknowledged": false
+    }
+  ]
+}

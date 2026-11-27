@@ -1,0 +1,65 @@
+{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"query\": \"Item Connector Open Finance\",\n  \"resultCount\": 5,\n  \"results\": [\n    {\n      \"title\": \"Criando um Item\",\n      \"slug\": \"open-finance/creating-item\",\n      \"locale\": \"pt\",\n      \"url\": \"/pt/docs/open-finance/creating-item\",\n      \"section\": \"Conectando um Item com Open Finance através da API\",\n      \"excerpt\": \"Use esta abordagem se você não usar o Pluggy Connect e quiser se conectar usando a API da Pluggy.\\n\\n<Callout variant=\\\"info\\\" title=\\\"Recomendamos o Pluggy Connect\\\">\\nCriar itens de Open Finance pela API é possível, mas a Pluggy recomenda o widget Pluggy Connect: ele mantém o fluxo de conexão em conformi…\",\n      \"relevance_score\": 0.8168900012969971\n    },\n    {\n      \"title\": \"Conectores Open Finance\",\n      \"slug\": \"open-finance/overview\",\n      \"locale\": \"pt\",\n      \"url\": \"/pt/docs/open-finance/overview\",\n      \"section\": \"Usando Conectores de Open Finance na minha Aplicação\",\n      \"excerpt\": \"Uma vez que você tenha o Open Finance habilitado para o seu plano, para adicionar um Conector de Open Finance, siga estes passos:\\n\\n1. Vá para Dashboard -> Customização\\n\\n![Página de customização do Dashboard](/docs/images/open-finance-dashboard.png)\\n\\n2. Encontre os conectores de Open Finance e adicio…\",\n      \"relevance_score\": 0.8144411444664001\n    },\n    {\n      \"title\": \"Recursos de Item\",\n      \"slug\": \"connections/resources\",\n      \"locale\": \"pt\",\n      \"url\": \"/pt/docs/connections/resources\",\n      \"section\": \"Um triagem trabalhada\",\n      \"excerpt\": \"Um cliente relata que um item conectado a um banco de Open Finance não retorna investimentos.\\n\\n1. `GET /items/{id}` — o `status` é `UPDATED`? O que diz `statusDetail.investments`? Se ele\\n   relatar um erro, o problema é de coleta e para aqui. Avisos `INV_002` listam os\\n   investimentos ainda pendent…\",\n      \"relevance_score\": 0.7388554215431213\n    },\n    {\n      \"title\": \"Guia de Suporte ao OAuth\",\n      \"slug\": \"connect-widget/oauth-support\",\n      \"locale\": \"pt\",\n      \"url\": \"/pt/docs/connect-widget/oauth-support\",\n      \"section\": \"Integração Backend, sem o widget\",\n      \"excerpt\": \"<Callout variant=\\\"info\\\" title=\\\"Recomendamos o widget\\\">\\nCriar itens de Open Finance pela API é possível, mas a Pluggy recomenda o Pluggy Connect widget: ele mantém o fluxo de conexão em conformidade com os requisitos de Open Finance e atualizado com as mudanças da instituição, sem trabalho do seu lad…\",\n      \"relevance_score\": 0.7307518124580383\n    },\n    {\n      \"title\": \"Item\",\n      \"slug\": \"connections/item\",\n      \"locale\": \"pt\",\n      \"url\": \"/pt/docs/connections/item\",\n      \"section\": \"Produtos\",\n      \"excerpt\": \"Quando *Pluggy* cria um Item, ele coleta automaticamente todos os produtos solicitados como uma execução passo a passo, puxando as informações da FI e armazenando-as em nosso banco de dados. *Por padrão, coletará todos os produtos habilitados na assinatura da sua equipe.*\\n\\nAo recuperar um item, você…\",\n      \"relevance_score\": 0.7162588834762573\n    }\n  ]\n}"
+      }
+    ],
+    "structuredContent": {
+      "result": {
+        "query": "Item Connector Open Finance",
+        "resultCount": 5,
+        "results": [
+          {
+            "title": "Criando um Item",
+            "slug": "open-finance/creating-item",
+            "locale": "pt",
+            "url": "/pt/docs/open-finance/creating-item",
+            "section": "Conectando um Item com Open Finance através da API",
+            "excerpt": "Use esta abordagem se você não usar o Pluggy Connect e quiser se conectar usando a API da Pluggy.\n\n<Callout variant=\"info\" title=\"Recomendamos o Pluggy Connect\">\nCriar itens de Open Finance pela API é possível, mas a Pluggy recomenda o widget Pluggy Connect: ele mantém o fluxo de conexão em conformi…",
+            "relevance_score": 0.8168900012969971
+          },
+          {
+            "title": "Conectores Open Finance",
+            "slug": "open-finance/overview",
+            "locale": "pt",
+            "url": "/pt/docs/open-finance/overview",
+            "section": "Usando Conectores de Open Finance na minha Aplicação",
+            "excerpt": "Uma vez que você tenha o Open Finance habilitado para o seu plano, para adicionar um Conector de Open Finance, siga estes passos:\n\n1. Vá para Dashboard -> Customização\n\n![Página de customização do Dashboard](/docs/images/open-finance-dashboard.png)\n\n2. Encontre os conectores de Open Finance e adicio…",
+            "relevance_score": 0.8144411444664001
+          },
+          {
+            "title": "Recursos de Item",
+            "slug": "connections/resources",
+            "locale": "pt",
+            "url": "/pt/docs/connections/resources",
+            "section": "Um triagem trabalhada",
+            "excerpt": "Um cliente relata que um item conectado a um banco de Open Finance não retorna investimentos.\n\n1. `GET /items/{id}` — o `status` é `UPDATED`? O que diz `statusDetail.investments`? Se ele\n   relatar um erro, o problema é de coleta e para aqui. Avisos `INV_002` listam os\n   investimentos ainda pendent…",
+            "relevance_score": 0.7388554215431213
+          },
+          {
+            "title": "Guia de Suporte ao OAuth",
+            "slug": "connect-widget/oauth-support",
+            "locale": "pt",
+            "url": "/pt/docs/connect-widget/oauth-support",
+            "section": "Integração Backend, sem o widget",
+            "excerpt": "<Callout variant=\"info\" title=\"Recomendamos o widget\">\nCriar itens de Open Finance pela API é possível, mas a Pluggy recomenda o Pluggy Connect widget: ele mantém o fluxo de conexão em conformidade com os requisitos de Open Finance e atualizado com as mudanças da instituição, sem trabalho do seu lad…",
+            "relevance_score": 0.7307518124580383
+          },
+          {
+            "title": "Item",
+            "slug": "connections/item",
+            "locale": "pt",
+            "url": "/pt/docs/connections/item",
+            "section": "Produtos",
+            "excerpt": "Quando *Pluggy* cria um Item, ele coleta automaticamente todos os produtos solicitados como uma execução passo a passo, puxando as informações da FI e armazenando-as em nosso banco de dados. *Por padrão, coletará todos os produtos habilitados na assinatura da sua equipe.*\n\nAo recuperar um item, você…",
+            "relevance_score": 0.7162588834762573
+          }
+        ]
+      }
+    }
+  },
+  "jsonrpc": "2.0",
+  "id": 11
+}

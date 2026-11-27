@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "pluggy": {
+      "url": "https://mcp.pluggy.ai/mcp"
+    },
+    "plaid": {
+      "command": "uvx",
+      "args": ["mcp-server-plaid"],
+      "env": {
+        "PLAID_CLIENT_ID": "YOUR_PLAID_SANDBOX_CLIENT_ID",
+        "PLAID_SECRET": "YOUR_PLAID_SANDBOX_SECRET",
+        "PLAID_ENV": "sandbox"
+      }
+    }
+  }
+}

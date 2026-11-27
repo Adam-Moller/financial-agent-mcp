@@ -1,0 +1,55 @@
+{
+  "cycle_id": "cycle-seed-001",
+  "generated_at": "2026-11-27T11:25:00-03:00",
+  "executive_regime_summary": "Regime cauteloso em renda variável industrial com dólar pressionado por gargalos marítimos; janela tática favorável para antecipação seletiva de CAPEX dolarizado apenas com hedge cambial ou uso de caixa líquido em USD.",
+  "sector_signals": [
+    {
+      "ticker": "VALE3",
+      "asset_name": "Vale S.A. ON",
+      "sector": "Mineração & Siderurgia",
+      "current_price": 56.40,
+      "currency": "BRL",
+      "liquidation_support_level": 55.80,
+      "distance_to_support_pct": 1.08,
+      "trend_status": "NEAR_LIQUIDATION_SUPPORT",
+      "recommended_treasury_action": "Avaliar redução parcial de exposição tática ou trava de proteção (collar) e realocar excedente para liquidez CDI/Tesouro Selic."
+    },
+    {
+      "ticker": "WEGE3",
+      "asset_name": "WEG S.A. ON",
+      "sector": "Bens de Capital & Automação Industrial",
+      "current_price": 54.90,
+      "currency": "BRL",
+      "liquidation_support_level": 48.00,
+      "distance_to_support_pct": 14.38,
+      "trend_status": "BULLISH_BREAKOUT",
+      "recommended_treasury_action": "Manter posição estrutural; fornecedores de maquinário elétrico sinalizam reajuste de tabela no próximo trimestre."
+    }
+  ],
+  "sentiment_signals": [
+    {
+      "topic": "Crédito Corporativo & Juros Brasil (FinTwit / X / Canais Especializados)",
+      "sources": ["X Financial BR", "TikTok Macro Insights", "Relatórios Tesouraria"],
+      "sentiment_score": -0.42,
+      "momentum_label": "CAUTIOUS",
+      "key_narrative": "Gestores apontam aperto de spreads bancários para capital de giro PJ; consenso favorece autofinanciamento de CAPEX via caixa próprio frente a linhas rotativas caras."
+    },
+    {
+      "topic": "Infraestrutura de IA & Cloud Corporativo",
+      "sources": ["X Tech CFOs", "Canais SaaS Metrics"],
+      "sentiment_score": 0.61,
+      "momentum_label": "CONSTRUCTIVE_BULLISH",
+      "key_narrative": "Migração para contratos anuais reservados reduz OPEX recorrente de nuvem entre 18% e 25%."
+    }
+  ],
+  "macro_risks": [
+    {
+      "factor_name": "Frete Marítimo & Gargalos Logísticos em Estreitos Comerciais",
+      "region_or_corridor": "Mar Vermelho / Rotas Ásia-Atlântico",
+      "severity": "HIGH",
+      "fx_impact_bias": "BRL_DEPRECIATION_PRESSURE",
+      "interest_rate_outlook": "Curva DI futura precificando manutenção de juros restritivos no curto prazo.",
+      "capex_implication": "Importação de maquinário e componentes industriais sujeita a atraso de 15-25 dias e volatilidade cambial USD/BRL."
+    }
+  ]
+}
