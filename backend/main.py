@@ -1,6 +1,7 @@
 """FastAPI Application Entry Point (`backend.main:app`).
 
 Mounts CORS middleware, background Loop 1 watcher lifecycle, and `/api/v1` routers.
+Serves compiled React frontend from frontend/dist.
 """
 
 from collections.abc import AsyncIterator
@@ -63,23 +64,29 @@ def create_app() -> FastAPI:
             "llm_provider": settings.resolve_active_llm_provider(),
         }
 
-    # Serve compiled React frontend if present
-    # Check both relative path from backend/main.py and container absolute path /app/frontend/dist
-    candidates = [
-        Path(__file__).resolve().parents[1] / "frontend" / "dist",
-        Path("/app/frontend/dist"),
-    ]
-    dist_dir = next((c for c in candidates if c.exists()), None)
+    # Resolve frontend distribution directory
+    dist_dir = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+    if not dist_dir.exists():
+        fallback_dir = Path("/app/frontend/dist")
+        if fallback_dir.exists():
+            dist_dir = fallback_dir
 
-    if dist_dir and dist_dir.exists():
+    if dist_dir.exists():
         logger.info("Serving frontend from static dist directory: %s", dist_dir)
         assets_dir = dist_dir / "assets"
         if assets_dir.exists():
             app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="static_assets")
 
+        @app.get("/", include_in_schema=False)
+        def serve_root():
+            index_file = dist_dir / "index.html"
+            if index_file.is_file():
+                return FileResponse(index_file)
+            raise HTTPException(status_code=404, detail="Frontend index.html not found")
+
         @app.get("/{full_path:path}", include_in_schema=False)
-        async def serve_spa(full_path: str):
-            # Avoid intercepting API routes, documentation or health endpoint
+        def serve_spa(full_path: str):
+            # Do not intercept API, docs, or health routes
             if full_path.startswith(("api/", "docs", "redoc", "openapi.json", "health")):
                 raise HTTPException(status_code=404, detail="Not Found")
             file_candidate = dist_dir / full_path
@@ -90,7 +97,7 @@ def create_app() -> FastAPI:
                 return FileResponse(index_file)
             raise HTTPException(status_code=404, detail="Frontend index.html not found")
     else:
-        logger.warning("Frontend dist directory not found in candidates: %s", candidates)
+        logger.warning("Frontend dist directory not found: %s", dist_dir)
 
     return app
 
