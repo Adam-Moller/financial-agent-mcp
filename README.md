@@ -3,11 +3,15 @@
 > **Copiloto Multiagente de Tesouraria Corporativa & Alocação de Capital construído sobre Model Context Protocol (MCP) e Arquitetura Orientada a Eventos (CQRS / Dual-Loop)**  
 > Projeto Final — Bootcamp Bradesco GenAI & Dados (DIO) • Portfólio de Engenharia de Sistemas de IA.
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render%20%E2%80%A2%20Online-10B981?style=flat-square&logo=render&logoColor=white)](https://financial-agent-mcp.onrender.com/)
 [![Architecture](https://img.shields.io/badge/Architecture-Dual--Loop%20Event--Driven%20%2B%20MCP-0A66C2?style=flat-square)](#3-arquitetura-em-dois-loops-desacoplados-cqrs--event-driven)
 [![Backend](https://img.shields.io/badge/Backend-Python%203.11%2B%20%7C%20FastAPI%20%7C%20Pydantic%20v2-3776AB?style=flat-square)](#9-estrutura-real-do-repositório)
 [![Frontend](https://img.shields.io/badge/Frontend-React%2019%20%7C%20TypeScript%20%7C%20Tailwind%20v4-06B6D4?style=flat-square)](#1-galeria-visual-da-aplicação)
 [![MCP](https://img.shields.io/badge/MCP-Plaid%20STDIO%20%2B%20Pluggy%20Streamable%20HTTP-10B981?style=flat-square)](#6-como-configurar-os-servidores-mcp-pluggy--plaid)
 [![Security](https://img.shields.io/badge/Guardrails-DeterministicGuard%20%2B%20Compliance%20Guard-6366F1?style=flat-square)](#5-decisões-de-arquitetura-adrs--architecture-decision-records)
+
+> 🌐 **Aplicação no Ar (Live Demo):** Acesse o cockpit completo em produção no Render: **[https://financial-agent-mcp.onrender.com/](https://financial-agent-mcp.onrender.com/)**  
+> *(Nota de infraestrutura: hospedado no plano gratuito do Render — caso a instância esteja hibernada após inatividade, o primeiro carregamento pode levar ~30 a 50 segundos).*
 
 > ⚠️ **Aviso Transparente de Dados Fictícios (Laboratório Sandbox):** Todos os dados bancários, as **14 contas** e as **48 transações** demonstrados nesta aplicação provêm exclusivamente do ambiente sintético de testes **Plaid Sandbox (`ins_109508` — First Platypus Bank)**, combinados à documentação técnica oficial do **Open Finance Brasil** consultada via **Pluggy MCP (`https://mcp.pluggy.ai/mcp`)**. Os valores originais em dólar são convertidos de forma declarada e auditável pela taxa **1 USD = R$ 5,85** (*PTAX Referencial Demonstrativa*). Nenhuma conta real, dado pessoal ou chave privada está exposta ou versionada neste repositório.
 
@@ -327,14 +331,15 @@ Todas as *"Ideias para Evoluir"* sugeridas no guia do Bootcamp Bradesco foram im
 financial-agent-mcp/
 ├── .env.example                                       # Template público de variáveis de ambiente (sem chaves reais)
 ├── .gitignore                                         # Proteção estrita contra commit de .env, tokens e caches
-├── README.md                                          # Documentação principal de portfólio e ADRs
+├── Dockerfile                                         # Build multi-stage na raiz (Node 20 + Python 3.12-slim) para Render/Cloud
+├── README.md                                          # Documentação principal de portfólio, ADRs e OpenSpec
 ├── docker-compose.yml                                 # Orquestração em container do servidor unificado
 ├── mcp_config.json.example                            # Template de configuração MCP (Pluggy HTTP + Plaid STDIO)
 │
 ├── backend/
-│   ├── Dockerfile                                     # Imagem Python 3.12-slim com uv/uvx pré-instalado
+│   ├── Dockerfile                                     # Build multi-stage (Node 20 frontend + Python 3.12-slim c/ uv/uvx)
 │   ├── pyproject.toml                                 # Dependências Python, configuração Pytest e Ruff
-│   ├── main.py                                        # Aplicação FastAPI + servidor estático do build React
+│   ├── main.py                                        # Aplicação FastAPI + servidor estático do build React e diagnóstico SPA
 │   ├── core/
 │   │   ├── config.py                                  # Settings tipado com Pydantic SecretStr
 │   │   ├── llm_client.py                              # Gateway assíncrono multi-provedor (Gemini / OpenAI / Fallback)
@@ -463,8 +468,64 @@ pytest backend/tests/
 
 ---
 
-## 11. Checklist Final de Governança e Entrega (Bootcamp Bradesco & Portfólio)
+## 11. Especificação Arquitetural & Engenharia de Prompt (OpenSpec Master Prompt)
 
+Para demonstrar como conduzir a geração estruturada de sistemas críticos seguindo o paradigma de **Spec-Driven Development (SDD)**, consolidamos abaixo o contrato único de engenharia (**OpenSpec Master Prompt**) que sintetiza toda a arquitetura, invariantes contábeis, guardrails e requisitos de UX da aplicação.
+
+<details>
+<summary><strong>📄 Clique para expandir o Master Prompt Completo (Formato OpenSpec)</strong></summary>
+
+```markdown
+# ROLE & CONTEXT
+Atue como um Principal FinTech Systems Architect e Staff Full-Stack Engineer. Construa o **Apex Treasury & Wealth Copilot**, uma aplicação web full-stack de produção (FastAPI + React/TypeScript/Tailwind v4) para Inteligência de Tesouraria PJ, Auditoria de Gastos e Alocação de Capital, integrada a servidores Model Context Protocol (MCP).
+
+# 1. FONTES DE DADOS MCP & INVARIANTES CONTÁBEIS (MANDATÓRIO)
+- **Plaid MCP (`mcp-server-plaid` via STDIO / `uvx`):** Conecte-se ao Sandbox (`ins_109508`, 14 contas e 48 transações).
+  - *Regra Contábil 1 (Passivos):* Contas `credit` e `loan` têm saldo positivo na API representando dívida exigível. Converta para `is_liability = True` com impacto patrimonial negativo no cálculo da Liquidez Líquida Imediata.
+  - *Regra Contábil 2 (Fluxo de Caixa):* Na Plaid, `amount > 0` indica saída. Inverta para fluxo negativo (`OUTFLOW`) e classifique automaticamente em centros de custo corporativos.
+  - *Regra Cambial:* Converta USD -> BRL usando cotação declarada explícita (`1 USD = R$ 5,85`) e retorne valores duplos (`USD` e `BRL`) em todos os payloads.
+- **Pluggy MCP (`https://mcp.pluggy.ai/mcp` via Streamable HTTP):** Consulte documentação oficial do Open Finance Brasil (`Item`, `Connector` com `ID >= 600`, fluxo FAPI/OAuth) exigindo citação de URLs oficiais.
+- **Fallback Determinístico:** Caso credenciais externas estejam ausentes no ambiente de avaliação, carregue os payloads higienizados em `docs/assets/` preservando exatamente o mesmo contrato Pydantic.
+
+# 2. ARQUITETURA DUAL-LOOP (CQRS / EVENT-DRIVEN)
+- **Loop 1 (Vigilância Assíncrona - `backend/workers/`):** Worker em background gerando relatórios de câmbio (`USD/BRL`), liquidez (`CD DEPOSIT` / `Money Market`), centros de custo/CAPEX e alertas proativos em JSON (`data/market_intelligence.json`, `data/proactive_alerts.json`).
+- **Loop 2 (Esteira Síncrona Auditada - `backend/orchestrator/`):**
+  1. **Montagem Imutável:** Use `asyncio.TaskGroup` para coletar dados Plaid + Pluggy + Loop 1 e congele tudo em `SessionState(frozen=True)`.
+  2. **Raciocínio & Multimodalidade:** O Agente CFO (`CFOStrategistAgent` + `DeterministicFinancialReasoner`) cruza `history_context` e anexos enviados (`.pdf`, `.csv`, `.txt`, `.json`, `.png`, `.jpg`, `.mp4` <= 10MB).
+  3. **Barreira Determinística (`DeterministicGuard`):** Código Python puro valida isolamento de `session_id`, impõe teto numérico plausível em BRL, aplica regex anti-vazamento de segredos (`sk-*`, `AIza*`, `access-sandbox-*`) e bloqueia extensões executáveis (`.exe`, `.bat`, `.ps1`, `.sh`, `.js`).
+  4. **Barreira Semântica (`Compliance & Risk Guard`):** Audita fidelidade numérica ao `SessionState` e proíbe recomendações anti-regulatórias (ex.: atraso de folha salarial ou retorno garantido), acionando loop de autocorreção se `REJECTED`.
+  5. **Adaptação de Persona & Telemetria:** Formate para `Modo Executivo / Didático` ou `Modo Técnico / CFO` e anexe `TelemetryStamp` (`🛡️ MCP: Plaid + Pluggy | Gatekeeper Python: OK | Compliance Guard: APPROVED`).
+
+# 3. UX MOBILE-FIRST, MULTIMODALIDADE & ONBOARDING
+- **Layout Dual:** Grid executivo no Desktop (`1440×900`) e Bottom Sheet + pílulas ergonômicas no Mobile (`412×915`).
+- **Histórico de Consultas (`AuditHistorySidebar`):** Sidebar recolhível (Desktop) / Drawer (Mobile) pré-populada com 6 sessões realistas de auditoria (`United Airlines`, `KFC vs. Starbucks`, `Tectra Inc Zombie Spend`, `Uber vs. Madison Bicycle`, `Sazonalidade Gusto Pay`, `CAPEX Centrífuga R$ 20k`), injetando `history_context` ao continuar a conversa.
+- **Chat Multimodal (`CfoChatPanel`):** Botão `+` (`44×44px`), card de preview removível, botão rápido `"📎 Simular Anexo (Proposta Centrífuga.pdf)"` e `<textarea>` auto-expansível até 4 linhas.
+- **Onboarding & Transparência:** Banner permanente informando dados fictícios de Sandbox, Tour Guiado animado de 5 passos com posicionamento anti-colisão + sub-tours, e tooltips `?` explicando a origem MCP de cada métrica.
+
+# 4. RESTRIÇÕES NEGATIVAS (NON-NEGOTIABLES) & DEPLOY
+- **Zero Key Exposure:** Nenhuma chave de API ou token pode existir no frontend; segredos encapsulados em `SecretStr` com redação automática nos logs (`SecretRedactionFilter`).
+- **Zero Aritmética em LLM:** Todas as somas, percentuais e conversões cambiais devem ser calculados deterministicamente em Python/Pydantic antes do prompt.
+- **Container Multi-Stage & SPA:** Crie `Dockerfile` multi-stage (`node:20-alpine` compilando `frontend/dist` + `python:3.12-slim` servindo FastAPI + arquivos estáticos na rota `/` sem conflitar com `/api/*` e `/docs`).
+- **Critérios de Aceite:** Suíte `pytest` cobrindo normalização Plaid, guardrails determinísticos e pipeline multimodal.
+```
+
+</details>
+
+### Por que este prompt foi estruturado assim? (Disclaimer de Engenharia de Prompt)
+
+> **Nota de Transparência:** Na prática da engenharia de software assistida por IA, o sistema foi construído de forma **iterativa e incremental** — passando por validações de UX, auditoria visual em múltiplos viewports, endurecimento de guardrails e ajustes de deploy em container. Consolidar esse conhecimento em um único *Master Prompt* acima tem como objetivo documentar **como aplicar Engenharia de Prompt de nível arquitetural**, pelos seguintes motivos técnicos:
+
+1. **Spec-Driven Development (OpenSpec) vs. *Vibe Coding*:** Prompts genéricos como *"crie um dashboard financeiro com IA usando Plaid"* deixam o modelo livre para inventar estruturas acopladas, usar mocks inconsistentes e misturar regras de negócio dentro de componentes React. Estruturar o pedido como um **contrato de especificação** (fontes, schemas, invariantes e critérios de aceite) força o modelo a projetar fronteiras limpas desde o primeiro arquivo.
+2. **Definição Explícita de Restrições Negativas (*Negative Constraints*):** Em sistemas financeiros, especificar o que o modelo **não deve fazer** (*"Zero Aritmética em LLM"*, *"Zero Key Exposure no frontend"*, *"Não sugerir inadimplência de folha"*) é tão importante quanto definir funcionalidades. Isso elimina diretamente classes inteiras de bugs de alucinação matemática e vulnerabilidades de segurança (OWASP / secrets leak).
+3. **Separação Determinístico vs. Estocástico no Contrato:** Ao exigir no prompt que `accounts`, `transactions` e `KPIs` sejam agregados em Python puro (`Pydantic frozen=True`) antes de chegar ao agente LLM, evita-se que diferentes componentes (cards laterais vs. respostas do chat) exibam números divergentes.
+4. **Invariantes Contábeis Pré-Ancoradas (*Domain Grounding*):** APIs bancárias têm armadilhas de domínio (como saldos positivos de cartão de crédito na Plaid representando dívida, e transações de saída com sinal positivo). Documentar essa regra no prompt impede interpretações contábeis invertidas que comprometeriam decisões de liquidez.
+5. **UX, Onboarding e Deploy como Requisitos de Primeira Classe:** Incluir ergonomia Mobile-First (`44×44px`), multimodalidade segura, histórico contextual e build multi-stage Docker dentro da especificação inicial evita que interface e infraestrutura sejam tratadas como "remendos" posteriores.
+
+---
+
+## 12. Checklist Final de Governança e Entrega (Bootcamp Bradesco & Portfólio)
+
+- [x] **Aplicação Publicada Online:** Disponível e acessível em **[https://financial-agent-mcp.onrender.com/](https://financial-agent-mcp.onrender.com/)**.
 - [x] **Aviso de Dados Fictícios:** Visível tanto no topo deste `README.md` quanto no banner permanente da interface web (`SandboxBanner.tsx`).
 - [x] **Zero Credenciais Versionadas:** `.env`, `mcp_config.json` e `.plaid_sandbox_token.json` estão bloqueados via [`.gitignore`](.gitignore); varredura completa confirma ausência de `PLAID_SECRET`, `access-sandbox-*` ou chaves de API no código e nos screenshots.
 - [x] **Integridade de Caminhos:** 100% das pastas, arquivos, módulos Python, componentes React, screenshots e rotas REST citados neste documento existem no repositório e possuem conteúdo funcional.
