@@ -8,6 +8,7 @@ RUN npm ci || npm install
 
 COPY frontend/ ./
 RUN npm run build
+RUN test -f /frontend/dist/index.html && ls -la /frontend/dist
 
 # Stage 2: Python Backend
 FROM python:3.12-slim
@@ -28,8 +29,10 @@ COPY README.md /app/README.md
 COPY backend /app/backend
 COPY data /app/data
 
-# Copy built frontend assets from Stage 1 to /app/frontend/dist
+# Copy built frontend assets from Stage 1 to /app/frontend/dist and /frontend/dist
 COPY --from=frontend-builder /frontend/dist /app/frontend/dist
+COPY --from=frontend-builder /frontend/dist /frontend/dist
+RUN test -f /app/frontend/dist/index.html && ls -la /app/frontend/dist
 
 # Install dependencies directly as specified
 RUN pip install --no-cache-dir \
