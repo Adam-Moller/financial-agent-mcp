@@ -1,7 +1,8 @@
 """Synchronous Multi-Agent Pipeline Coordinator (Loop 2).
 
 Builds immutable `SessionState`, queries Plaid & Pluggy MCP clients,
-and runs the 4-stage Pre-Push Guardrail Pipeline with self-correction.
+and runs the 4-stage Pre-Push Guardrail Pipeline with self-correction
+and Multimodal Attachment auditing.
 """
 
 import asyncio
@@ -95,7 +96,7 @@ class CopilotOrchestrator:
         )
 
     async def process_chat(self, req: ChatRequest) -> ChatResponse:
-        """Execute the audited 4-stage pipeline."""
+        """Execute the audited 4-stage pipeline with multimodal attachment support."""
         start_time = time.perf_counter()
 
         state = await self.build_session_state(req.session_id, req.message)
@@ -111,9 +112,43 @@ class CopilotOrchestrator:
             self.settings.openai_api_key.get_secret_value(),
         )
 
+        # Pre-check attachment security via Deterministic Gatekeeper
+        att_ok, att_status, att_reasons = self.guard.validate_attachment(req.attachment)
+        if not att_ok:
+            elapsed_ms = max(int((time.perf_counter() - start_time) * 1000), 12)
+            blocked_msg = (
+                f"### 🚫 Anexo Bloqueado pelo Gatekeeper Determinístico\n\n"
+                f"O arquivo **`{req.attachment.filename if req.attachment else 'desconhecido'}`** foi rejeitado preventivamente pela camada de segurança:\n"
+                + "\n".join(f"- {r}" for r in att_reasons)
+                + "\n\nFormatos permitidos: `.pdf`, `.csv`, `.txt`, `.json`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.mp4`, `.webm` (máx. 10MB)."
+            )
+            return ChatResponse(
+                session_id=req.session_id,
+                answer_markdown=blocked_msg,
+                telemetry=TelemetryStamp(
+                    session_id=req.session_id,
+                    mcp_sources=["Plaid STDIO (Sandbox ins_109508)", "Pluggy Streamable HTTP (Open Finance Brasil)"],
+                    deterministic_gatekeeper="BLOCKED",
+                    cara_cracha_auditor="REJECTED",
+                    auditor_attempts=1,
+                    persona_profile=req.persona,
+                    llm_provider=self.llm.active_provider,
+                    usd_brl_rate=state.kpis.fx_meta.usd_brl_rate,
+                    latency_ms=elapsed_ms,
+                    attachment_audit_status="BLOCKED",
+                    attachment_name=req.attachment.filename if req.attachment else None,
+                ),
+            )
+
         while current_attempt <= max_attempts:
-            # Stage 1: CFO Strategist grounded financial analysis
-            draft = DeterministicFinancialReasoner.analyze(state, req.message, req.persona)
+            # Stage 1: CFO Strategist grounded financial analysis (including multimodal attachment)
+            draft = DeterministicFinancialReasoner.analyze(
+                state,
+                req.message,
+                req.persona,
+                history_context=req.history_context,
+                attachment=req.attachment,
+            )
 
             # Stage 2: Barrier 1 — Deterministic Python Guard
             guard_res = self.guard.validate(
@@ -121,6 +156,7 @@ class CopilotOrchestrator:
                 state=state,
                 draft_text=draft,
                 configured_secrets=secrets_to_protect,
+                attachment=req.attachment,
             )
 
             if not guard_res.passed:
@@ -166,6 +202,8 @@ class CopilotOrchestrator:
             llm_provider=self.llm.active_provider,
             usd_brl_rate=state.kpis.fx_meta.usd_brl_rate,
             latency_ms=elapsed_ms,
+            attachment_audit_status=att_status,
+            attachment_name=req.attachment.filename if req.attachment else None,
         )
 
         return ChatResponse(

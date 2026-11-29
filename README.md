@@ -59,6 +59,8 @@ Em vez de criar mais um chatbot bancário isolado para responder apenas *"qual �
 | **Padrões de Gasto (90 dias)** (*"Gere as 3 tabelas de padrões de gasto da empresa em BRL."*) | Gera as 3 tabelas em Markdown (Centros de Custo, Top Fornecedores e Recorrências) em `USD` e `BRL` (`1 USD = R$ 5,85`). | **Plaid MCP (`transactions/get` — 48 transações)** + [`plaid_spending_patterns_tables.md`](docs/assets/plaid_spending_patterns_tables.md) |
 | **Alocação de Liquidez & Câmbio** (*"Como estão nossos aportes em CD DEPOSIT frente ao risco cambial?"*) | Analisa os 3 aportes recorrentes de `US$ 1.000,00 (R$ 5.850,00)` em Certificados de Depósito e o hedge natural da reserva no *Plaid Money Market*. | **Plaid MCP** + Agentes de Câmbio & Liquidez do **Loop 1** ([`market_watcher.py`](backend/workers/market_watcher.py)) |
 | **Arquitetura Open Finance Brasil** (*"O que é um Item e um Connector na Pluggy?"*) | Explica o papel de `Connector` (`ID >= 600`, FAPI/OAuth) e `Item` (consentimento vivo e webhooks) citando links oficiais da documentação. | **Pluggy MCP Server** (`https://mcp.pluggy.ai/mcp` via Streamable HTTP) + [`pluggy_item_connector_mcp_response.json`](docs/assets/pluggy_item_connector_mcp_response.json) |
+| **Auditoria Multimodal de CAPEX (`+` / 1-Clique)** (*Anexo de `Proposta Centrífuga.pdf`, CSV, Foto ou Vídeo de equipamento*) | Extrai texto/metadados do anexo (`.pdf`, `.csv`, `.txt`, `.json`, `.png`, `.jpg`, `.mp4`), valida segurança no `DeterministicGuard` e cruza o valor (`R$ 20.000,00`) com o caixa da `ins_109508`, emitindo o selo `Anexo Auditado: OK`. | **Extrator Multimodal** ([`attachment_extractor.py`](backend/orchestrator/attachment_extractor.py)) + **Plaid MCP (`ins_109508`)** + **Deterministic Gatekeeper** |
+| **Continuidade do Histórico de Consultas (6 Sessões)** (*Retomada de auditoria de Viagens, KFC/PAT, Tectra Zombie Spend, Mobilidade ou Sazonalidade da Folha*) | Carrega instantaneamente a conversa auditada e envia o histórico no payload (`history_context`) para que o Agente CFO responda às perguntas seguintes com coerência contextual. | **Sidebar / Drawer de Histórico** ([`AuditHistorySidebar.tsx`](frontend/src/components/AuditHistorySidebar.tsx)) + **Motor Determinístico Contextual** ([`deterministic_reasoner.py`](backend/orchestrator/deterministic_reasoner.py)) |
 
 ---
 
@@ -91,15 +93,17 @@ flowchart TD
         PLUGGY_MCP["Pluggy MCP Server\n(Streamable HTTP: https://mcp.pluggy.ai/mcp)"]:::mcp
     end
 
-    subgraph L2["Loop 2 — Orquestrador Síncrono & Esteira Pré-Push (backend/orchestrator/)"]
+    subgraph L2["Loop 2 — Orquestrador Síncrono, Multimodal & Esteira Pré-Push (backend/orchestrator/)"]
         direction TB
         STATE["Montador de SessionState Imutável (frozen=True)\nInversão de Sinal Contábil Plaid + Câmbio Declarado 1 USD = R$ 5,85"]:::loop2
-        STAGE1["1. CFOStrategistAgent & DeterministicFinancialReasoner\n(Análise Quantitativa & Tabelas Fundamentadas)"]:::loop2
-        STAGE2["2. Barreira 1: DeterministicGuard (Python + Pydantic)\n(Isolamento de session_id + Regex Anti-Leak + Teto Numérico)"]:::guard
+        MULTIMODAL["MultimodalAttachmentExtractor (attachment_extractor.py)\nExtração de PDF/CSV/TXT/JSON + Metadados de Fotos e Vídeos (<= 10MB)"]:::loop2
+        STAGE1["1. CFOStrategistAgent & DeterministicFinancialReasoner\n(Análise Quantitativa, Memória history_context & Cruzamento Multimodal)"]:::loop2
+        STAGE2["2. Barreira 1: DeterministicGuard (Python + Pydantic)\n(Isolamento session_id + Regex Anti-Leak + Teto Numérico + Allowlist Anexo)"]:::guard
         STAGE3["3. Barreira 2: Compliance & Risk Guard (ComplianceAuditorAgent)\n(Validação Factual vs. SessionState + Conformidade Regulatória)"]:::guard
         STAGE4["4. PersonaAdapterAgent\n(Modo Executivo/Didático vs. Modo Técnico/CFO)"]:::loop2
 
         STATE --> STAGE1
+        MULTIMODAL --> STAGE1
         STAGE1 --> STAGE2
         STAGE2 --> STAGE3
         STAGE3 -- "REJECTED (Autocorreção)" --> STAGE1
@@ -107,19 +111,23 @@ flowchart TD
     end
 
     subgraph FRONTEND["Frontend Cockpit Mobile-First & Desktop Grid (frontend/src/)"]
+        UI_TOUR["GuidedTourModal (5 Passos c/ Posicionamento Anti-Colisão + Sub-Tours) & ContextualHelpTooltip (?)"]:::ui
+        UI_HISTORY["AuditHistorySidebar (Sidebar Recolhível Desktop / Drawer Mobile c/ 6 Sessões Auditadas)"]:::ui
         UI_BANNER["SandboxBanner (Aviso Dados Fictícios + Câmbio Declarado)"]:::ui
         UI_PANEL["ExecutivePanel (Accordions Desktop / Gavetas Mobile + Alertas Loop 1)"]:::ui
-        UI_CHAT["CfoChatPanel (4 Chips Rápidos + Tabelas GFM + Selo Compliance Guard)"]:::ui
+        UI_CHAT["CfoChatPanel (Botão '+' Multimodal + Simulador PDF 1-Clique + Input 4 Linhas + Selo Compliance Guard)"]:::ui
     end
 
     JSON_INTEL -- "GET /api/intelligence/dashboard" --> UI_PANEL
     UI_PANEL -- "POST /api/intelligence/run-cycle" --> W_FX
     UI_PANEL -- "Botão: Analisar com CFO ->" --> UI_CHAT
+    UI_HISTORY -- "Carrega Sessão + history_context" --> UI_CHAT
     JSON_INTEL --> STATE
     PLAID_MCP -- "14 Contas + 48 Transações" --> STATE
     PLUGGY_MCP -- "Docs Oficiais Item & Connector" --> STATE
-    UI_CHAT -- "POST /api/v1/chat" --> STATE
-    STAGE4 -- "ChatResponse + TelemetryStamp" --> UI_CHAT
+    UI_CHAT -- "POST /api/v1/chat (Texto + history_context + attachment)" --> STATE
+    UI_CHAT -- "Anexo (.pdf/.csv/.png/.mp4)" --> MULTIMODAL
+    STAGE4 -- "ChatResponse + TelemetryStamp (Anexo Auditado: OK)" --> UI_CHAT
 ```
 
 ### Endpoints REST Expostos pelo Backend (`backend/main.py`)
@@ -139,17 +147,21 @@ flowchart TD
 
 ## 4. Explicação Contábil e Caminho Ponta a Ponta de uma Resposta
 
-### 4.1. O Caminho Completo: Da Pergunta ao Endpoint MCP e de Volta
-1. **Captura na Interface ([`CfoChatPanel.tsx`](frontend/src/components/CfoChatPanel.tsx)):** O usuário clica em um dos 4 chips rápidos, em um alerta proativo do Loop 1 ou digita uma pergunta. O cliente HTTP ([`frontend/src/services/api.ts`](frontend/src/services/api.ts)) envia um `POST /api/v1/chat` com `session_id` único, `message` e `persona` (`DIDATICO_EXECUTIVO` ou `TECNICO_QUANT`). Nenhuma credencial trafega pelo cliente.
+### 4.1. O Caminho Completo: Da Pergunta (ou Anexo Multimodal) ao Endpoint MCP e de Volta
+1. **Captura Multimodal & Contextual na Interface ([`CfoChatPanel.tsx`](frontend/src/components/CfoChatPanel.tsx) & [`AuditHistorySidebar.tsx`](frontend/src/components/AuditHistorySidebar.tsx)):** O usuário pode:
+   - Digitar na **caixa de texto auto-expansível até 4 linhas** (com barra de rolagem lateral para textos longos);
+   - Clicar no botão **`+` Multimodal (`44×44px`)** para anexar documentos (`.pdf`, `.csv`, `.txt`, `.json`), fotos (`.png`, `.jpg`, `.jpeg`, `.webp`) ou vídeos curtos (`.mp4`, `.webm` até 10MB) com card de preview antes do envio — ou acionar o botão de 1 clique **"📎 Simular Anexo (Proposta Centrífuga.pdf)"**;
+   - Retomar qualquer uma das **6 sessões pré-populadas do Histórico de Consultas** (que injeta automaticamente a conversa anterior em `history_context`).
+   O cliente HTTP ([`frontend/src/services/api.ts`](frontend/src/services/api.ts)) envia um `POST /api/v1/chat` com `session_id`, `message`, `persona`, `history_context` e `attachment`. Nenhuma credencial trafega pelo cliente.
 2. **Montagem Concorrente do `SessionState` ([`pipeline.py`](backend/orchestrator/pipeline.py)):** O `CopilotOrchestrator.build_session_state()` abre um `asyncio.TaskGroup` para buscar simultaneamente:
    - As 14 contas, 48 transações e KPIs agregados via [`PlaidMcpClient.fetch_financial_data()`](backend/mcp_clients/plaid_client.py);
    - Os trechos oficiais da documentação do Open Finance Brasil via [`PluggyMcpClient.query_documentation()`](backend/mcp_clients/pluggy_client.py);
    - O relatório consolidado pelo Loop 1 em [`data/market_intelligence.json`](data/market_intelligence.json).
    Todos os objetos são congelados em uma instância imutável [`SessionState(frozen=True)`](backend/schemas/session.py).
-3. **Estágio 1 — Raciocínio Financeiro ([`cfo_strategist.py`](backend/orchestrator/cfo_strategist.py) & [`deterministic_reasoner.py`](backend/orchestrator/deterministic_reasoner.py)):** Gera a resposta analítica e as tabelas Markdown ancoradas estritamente nos números do `SessionState`.
-4. **Estágio 2 — Barreira 1 ([`deterministic_guard.py`](backend/orchestrator/deterministic_guard.py)):** Código Python puro valida se `expected_session_id == state.session_id` (prevenção contra vazamento cruzado de sessão), faz varredura regex contra qualquer padrão de token (`access-sandbox-*`, `public-sandbox-*`, `AIza*`, `sk-*` ou segredos configurados no servidor) e verifica se os montantes em BRL citados respeitam o teto matemático do patrimônio.
+3. **Estágio 1 — Raciocínio Financeiro & Extração Multimodal ([`cfo_strategist.py`](backend/orchestrator/cfo_strategist.py), [`deterministic_reasoner.py`](backend/orchestrator/deterministic_reasoner.py) & [`attachment_extractor.py`](backend/orchestrator/attachment_extractor.py)):** Extrai texto e metadados de PDFs, CSVs, JSONs, imagens ou vídeos anexados, combina com a memória da sessão (`history_context`) e gera a resposta analítica e as tabelas Markdown ancoradas estritamente nos números do `SessionState`.
+4. **Estágio 2 — Barreira 1 ([`deterministic_guard.py`](backend/orchestrator/deterministic_guard.py)):** Código Python puro valida se `expected_session_id == state.session_id` (prevenção contra vazamento cruzado de sessão), inspeciona o anexo multimodal (bloqueando extensões executáveis perigosas como `.exe`, `.bat`, `.ps1`, `.sh`, `.js` e arquivos `> 10MB`), faz varredura regex contra qualquer padrão de token (`access-sandbox-*`, `public-sandbox-*`, `AIza*`, `sk-*` ou segredos configurados no servidor) e verifica se os montantes em BRL citados respeitam o teto matemático do patrimônio.
 5. **Estágio 3 — Barreira 2: `Compliance & Risk Guard` ([`compliance_auditor.py`](backend/orchestrator/compliance_auditor.py)):** Audita a fidelidade factual aos saldos e bloqueia qualquer recomendação anti-regulatória (como sugerir atraso/inadimplência de folha ou promessa de retorno garantido). Se reprovado (`REJECTED`), aciona o loop automático de autocorreção (até `MAX_AUDITOR_RETRIES`).
-6. **Estágio 4 — Adaptação de Perfil & Telemetria ([`persona_adapter.py`](backend/orchestrator/persona_adapter.py)):** Formata o parecer para o perfil ativo (`Modo Executivo / Didático` ou `Modo Técnico / CFO`) sem tocar nos números homologados e anexa o selo `TelemetryStamp` renderizado no rodapé da mensagem.
+6. **Estágio 4 — Adaptação de Perfil & Telemetria ([`persona_adapter.py`](backend/orchestrator/persona_adapter.py)):** Formata o parecer para o perfil ativo (`Modo Executivo / Didático` ou `Modo Técnico / CFO`) sem tocar nos números homologados e anexa o selo `TelemetryStamp` renderizado no rodapé da mensagem (exibindo `🛡️ MCP: Plaid + Pluggy | Anexo Auditado: OK | Compliance Guard: APPROVED`).
 
 ### 4.2. Por que o Saldo de Cartões de Crédito Aparece Positivo na Plaid (e como o Backend Normaliza)
 Uma dúvida clássica ao integrar dados bancários via MCP é observar no payload bruto da Plaid:
@@ -302,7 +314,10 @@ Todas as *"Ideias para Evoluir"* sugeridas no guia do Bootcamp Bradesco foram im
 - [x] **Configuração MCP Empacotada como Skill de Agente:** Criada a skill [`skills/financial-mcp-setup/SKILL.md`](skills/financial-mcp-setup/SKILL.md) com procedimentos de instalação, regras contábeis e checklist de segurança.
 - [x] **Vigilância Assíncrona e Alertas Proativos (Loop 1):** Em vez de esperar passivamente por perguntas, o [`MarketWatcherEngine`](backend/workers/market_watcher.py) gera relatórios JSON e alertas interativos na interface que iniciam conversas contextualizadas com 1 clique.
 - [x] **Etapa 2 de Segurança (Backend Python FastAPI com Chaves Isoladas):** Credenciais 100% no servidor (`SecretStr`) + esteira Pré-Push com `DeterministicGuard`, `Compliance & Risk Guard` e `PersonaAdapter` (`Modo Executivo / Didático` vs. `Modo Técnico / CFO`).
-- [x] **Interface Mobile-First & Desktop Grid:** Ergonomia projetada para telas móveis (`412×915`) com gavetas expansíveis e grid executivo de 2 colunas no desktop (`1440×900`).
+- [x] **Suporte Multimodal via Botão `+` (`44×44px`), Simulador 1-Clique & Input Expansível (4 Linhas):** Anexo e preview de documentos (`.pdf`, `.csv`, `.txt`, `.json`), fotos (`.png`, `.jpg`, `.jpeg`, `.webp`) e vídeos curtos (`.mp4`, `.webm` até 10MB), botão de teste rápido `"📎 Simular Anexo (Proposta Centrífuga.pdf)"`, `<textarea>` expansível até 4 linhas com barra de rolagem lateral e validação de extensões/tamanho no `DeterministicGuard` (`Anexo Auditado: OK`).
+- [x] **Histórico de Consultas & 6 Auditorias Recentes (Estilo Gemini Sidebar / Drawer):** Barra lateral recolhível no Desktop e gaveta no Mobile com 6 sessões realistas pré-populadas (`United Airlines`, `KFC vs. Starbucks`, `Tectra Inc Zombie Spend`, `Uber vs. Madison Bicycle`, `Sazonalidade Folha Gusto Pay` e `CAPEX Centrífuga R$ 20k`), incluindo injeção do histórico no payload (`history_context`) para continuidade coerente da conversa.
+- [x] **Onboarding Animado (Tour Guiado de 5 Passos c/ Posicionamento Inteligente + Sub-Tours + Tooltips `?`):** Botão `"❓ Tour Guiado"` no header com spotlight animado (`ring`), reposicionamento automático do card explicativo para o topo da tela quando o elemento destacado fica na parte inferior (como o botão `+` multimodal e o input), sub-tours contextuais dentro de cada drawer/modal aberto e ícones `?` (`ContextualHelpTooltip`) indicando a origem exata de cada dado MCP.
+- [x] **Interface Mobile-First & Desktop Grid:** Ergonomia projetada para telas móveis (`412×915`) com gavetas expansíveis e grid executivo no desktop (`1440×900`).
 
 ---
 
@@ -328,7 +343,7 @@ financial-agent-mcp/
 │   │   ├── domain.py                                  # Contratos NormalizedAccount, NormalizedTransaction e KPIs
 │   │   ├── intelligence.py                            # Contratos do Loop 1 (Relatórios e ProactiveAlertsFeed)
 │   │   ├── session.py                                 # Contrato SessionState imutável (frozen=True)
-│   │   └── audit.py                                   # Contratos DeterministicGuardResult, Verdict e TelemetryStamp
+│   │   └── audit.py                                   # Contratos ChatAttachmentPayload, DeterministicGuardResult e TelemetryStamp
 │   ├── mcp_clients/
 │   │   ├── plaid_client.py                            # Conector Plaid Sandbox + normalizador contábil USD->BRL
 │   │   └── pluggy_client.py                           # Conector Pluggy MCP (Streamable HTTP + cache verificado)
@@ -339,34 +354,40 @@ financial-agent-mcp/
 │   │       ├── sector_agent.py                        # Agente Setorial & Suporte de Liquidação
 │   │       └── sentiment_agent.py                     # Agente de Sentimento de Canais Financeiros
 │   ├── orchestrator/
-│   │   ├── pipeline.py                                # Coordenador do Loop 2 e montagem do SessionState
+│   │   ├── pipeline.py                                # Coordenador do Loop 2, montagem do SessionState e auditoria multimodal
+│   │   ├── attachment_extractor.py                    # Extrator multimodal (.pdf, .csv, .txt, .json, imagens e vídeos <= 10MB)
 │   │   ├── cfo_strategist.py                          # Estágio 1: Agente CFO & Estrategista (LLM)
-│   │   ├── deterministic_reasoner.py                  # Motor determinístico de tabelas e simulações financeiras
-│   │   ├── deterministic_guard.py                     # Estágio 2 (Barreira 1): Gatekeeper Python + Regex Anti-Leak
+│   │   ├── deterministic_reasoner.py                  # Motor determinístico de tabelas, histórico contextual e anexos multimodais
+│   │   ├── deterministic_guard.py                     # Estágio 2 (Barreira 1): Gatekeeper Python + Regex Anti-Leak + Validador de Anexo
 │   │   ├── compliance_auditor.py                      # Estágio 3 (Barreira 2): Compliance & Risk Guard
 │   │   └── persona_adapter.py                         # Estágio 4: Adaptador de Perfil (Executivo vs. Técnico/CFO)
 │   ├── api/routes/
 │   │   ├── intelligence.py                            # GET /api/intelligence/dashboard & POST /api/intelligence/run-cycle
-│   │   ├── chat.py                                    # POST /api/v1/chat
+│   │   ├── chat.py                                    # POST /api/v1/chat (suporte a texto, history_context e attachment multimodal)
 │   │   ├── treasury.py                                # GET /api/v1/treasury/{overview,accounts,transactions}
 │   │   ├── alerts.py                                  # GET /api/v1/alerts & POST /api/v1/alerts/run-cycle
 │   │   └── mcp_status.py                              # GET /api/v1/mcp/{status,explain-open-finance}
 │   └── tests/
-│       ├── test_deterministic_guard.py                # Testes de bloqueio de token leak e isolamento de sessão
+│       ├── test_deterministic_guard.py                # Testes de bloqueio de token leak, isolamento de sessão e allowlist multimodal
 │       ├── test_plaid_normalization.py                # Testes de inversão de sinal contábil e câmbio USD->BRL
-│       └── test_pipeline_integration.py               # Teste de integração ponta a ponta da esteira Loop 2
+│       └── test_pipeline_integration.py               # Testes de integração ponta a ponta (Loop 2, history_context e anexo multimodal)
 │
 ├── frontend/
 │   ├── package.json                                   # React 19, TypeScript, Vite, Tailwind CSS v4, Lucide Icons
 │   ├── vite.config.ts                                 # Configuração Vite com proxy /api para FastAPI (:8000)
 │   └── src/
-│       ├── App.tsx                                    # Shell responsivo (Mobile-First Bottom Sheet + Desktop Grid)
-│       ├── types/api.ts                               # Interfaces TypeScript espelhadas nos schemas Pydantic
+│       ├── App.tsx                                    # Shell responsivo (Sidebar Histórico + Tour Guiado + Bottom Sheet + Desktop Grid)
+│       ├── types/api.ts                               # Interfaces TypeScript espelhadas nos schemas Pydantic (incluindo Multimodal & Histórico)
 │       ├── services/api.ts                            # Cliente HTTP tipado (Zero Key Exposure)
+│       ├── data/
+│       │   └── auditHistorySessions.ts                # As 6 sessões de auditoria pré-populadas com sugestões de continuidade
 │       └── components/
+│           ├── AuditHistorySidebar.tsx                # Barra lateral recolhível (Desktop) e Drawer (Mobile) do Histórico de Consultas
+│           ├── GuidedTourModal.tsx                    # Tour Guiado de 5 passos (c/ posicionamento anti-colisão) + Sub-Tours de telas
+│           ├── ContextualHelpTooltip.tsx              # Ícones '?' contextuais com explicação de 2 linhas e origem dos dados MCP
 │           ├── SandboxBanner.tsx                      # Banner de transparência Plaid Sandbox + cotação declarada
 │           ├── ExecutivePanel.tsx                     # Accordions de Caixa, Câmbio/CD, Centros de Custo e Loop 1
-│           ├── CfoChatPanel.tsx                       # Chat CFO com 4 chips rápidos, Markdown GFM e Selo Compliance
+│           ├── CfoChatPanel.tsx                       # Chat CFO com botão '+' Multimodal, preview, textarea 4 linhas e Selo Compliance
 │           ├── NotificationCenter.tsx                 # Painel de alertas proativos do Loop 1
 │           └── TreasuryDashboard.tsx                  # Cards determinísticos de KPIs de tesouraria
 │

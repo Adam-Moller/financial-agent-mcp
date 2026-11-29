@@ -4,6 +4,19 @@
 
 export type PersonaProfile = "DIDATICO_EXECUTIVO" | "TECNICO_QUANT";
 export type AuditorVerdictStatus = "APPROVED" | "REJECTED";
+export type AttachmentKind = "document" | "image" | "video";
+export type AttachmentAuditStatus = "OK" | "BLOCKED" | "NONE";
+
+export interface ChatAttachmentPayload {
+  filename: string;
+  mime_type: string;
+  size_bytes: number;
+  kind: AttachmentKind;
+  text_content?: string | null;
+  base64_data?: string | null;
+  is_simulated?: boolean;
+  preview_url?: string | null;
+}
 
 export interface FxConversionMeta {
   base_currency: "USD";
@@ -60,6 +73,34 @@ export interface TelemetryStamp {
   llm_provider: string;
   usd_brl_rate: number;
   latency_ms: number;
+  attachment_audit_status?: AttachmentAuditStatus;
+  attachment_name?: string | null;
+}
+
+export interface ChatHistoryMessage {
+  sender: "user" | "cfo";
+  text: string;
+}
+
+export interface ChatMessageItem {
+  id: string;
+  sender: "user" | "cfo";
+  text: string;
+  telemetry?: TelemetryStamp;
+  timestamp: string;
+  attachment?: ChatAttachmentPayload | null;
+}
+
+export interface AuditSessionPreset {
+  id: string;
+  title: string;
+  subtitle: string;
+  badge: string;
+  categoryTag: string;
+  amountLabel: string;
+  updatedAt: string;
+  followUpSuggestions: string[];
+  messages: ChatMessageItem[];
 }
 
 export interface ChatRequest {
@@ -67,6 +108,8 @@ export interface ChatRequest {
   message: string;
   persona: PersonaProfile;
   triggered_alert_id?: string | null;
+  history_context?: ChatHistoryMessage[];
+  attachment?: ChatAttachmentPayload | null;
 }
 
 export interface ChatResponse {

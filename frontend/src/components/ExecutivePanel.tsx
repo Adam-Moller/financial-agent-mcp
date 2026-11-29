@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   DollarSign,
   PiggyBank,
@@ -10,6 +10,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import type { IntelligenceDashboardResponse } from "../types/api";
+import { ContextualHelpTooltip } from "./ContextualHelpTooltip";
 
 interface Props {
   data: IntelligenceDashboardResponse | null;
@@ -26,6 +27,7 @@ export const ExecutivePanel = ({
   onRunCycle,
   refreshing,
   onSendPromptToChat,
+  activeDrawerSection,
 }: Props) => {
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     cash: true,
@@ -33,6 +35,15 @@ export const ExecutivePanel = ({
     costCenters: false,
     reports: true,
   });
+
+  useEffect(() => {
+    if (activeDrawerSection) {
+      setOpenSections((prev) => ({
+        ...prev,
+        [activeDrawerSection]: true,
+      }));
+    }
+  }, [activeDrawerSection]);
 
   const toggle = (section: string) => {
     setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
@@ -72,19 +83,28 @@ export const ExecutivePanel = ({
   return (
     <div className="space-y-3.5">
       {/* 1. Accordion: Caixa & Passivo */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-sm transition">
-        <button
+      <div
+        data-tour-id="executive-panel-cash"
+        className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-sm transition"
+      >
+        <div
           onClick={() => toggle("cash")}
-          className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-800/40 transition"
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => e.key === "Enter" && toggle("cash")}
+          className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-800/40 transition cursor-pointer"
         >
           <div className="flex items-center gap-2.5">
             <div className="p-1.5 bg-blue-500/10 text-blue-400 rounded-lg">
               <DollarSign className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-xs font-semibold text-slate-100 uppercase tracking-wider">
-                Caixa &amp; Passivo Corporativo
-              </h3>
+              <div className="flex items-center gap-1.5">
+                <h3 className="text-xs font-semibold text-slate-100 uppercase tracking-wider">
+                  Caixa &amp; Passivo Corporativo
+                </h3>
+                <ContextualHelpTooltip topicKey="cash_liability_kpi" align="left" />
+              </div>
               <span className="text-[11px] text-slate-400 font-mono">
                 Líquido: {formatBRL(kpis.net_liquidity_brl)}
               </span>
@@ -95,7 +115,7 @@ export const ExecutivePanel = ({
           ) : (
             <ChevronDown className="w-4 h-4 text-slate-400" />
           )}
-        </button>
+        </div>
 
         {openSections.cash && (
           <div className="p-4 pt-1 border-t border-slate-800/60 space-y-3 text-xs bg-slate-950/40">
@@ -119,6 +139,7 @@ export const ExecutivePanel = ({
                 <div className="text-[10px] text-slate-400 font-mono">{formatUSD(kpis.corporate_card_debt_usd)} (Fatura Exigível)</div>
               </div>
               <button
+                data-tour-id="btn-audit-card-debt"
                 onClick={() =>
                   onSendPromptToChat(
                     "Por que a fatura do cartão corporativo de US$ 5.430 aparece como passivo e qual o impacto no patrimônio líquido da empresa?"
@@ -135,19 +156,28 @@ export const ExecutivePanel = ({
       </div>
 
       {/* 2. Accordion: Câmbio & Ativos */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-sm transition">
-        <button
+      <div
+        data-tour-id="executive-panel-allocation"
+        className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-sm transition"
+      >
+        <div
           onClick={() => toggle("allocation")}
-          className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-800/40 transition"
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => e.key === "Enter" && toggle("allocation")}
+          className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-800/40 transition cursor-pointer"
         >
           <div className="flex items-center gap-2.5">
             <div className="p-1.5 bg-emerald-500/10 text-emerald-400 rounded-lg">
               <PiggyBank className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-xs font-semibold text-slate-100 uppercase tracking-wider">
-                Câmbio &amp; Alocação de Liquidez
-              </h3>
+              <div className="flex items-center gap-1.5">
+                <h3 className="text-xs font-semibold text-slate-100 uppercase tracking-wider">
+                  Câmbio &amp; Alocação de Liquidez
+                </h3>
+                <ContextualHelpTooltip topicKey="fx_allocation_kpi" align="left" />
+              </div>
               <span className="text-[11px] text-slate-400 font-mono">
                 1 USD = R$ {kpis.fx_meta.usd_brl_rate.toFixed(2)}
               </span>
@@ -158,7 +188,7 @@ export const ExecutivePanel = ({
           ) : (
             <ChevronDown className="w-4 h-4 text-slate-400" />
           )}
-        </button>
+        </div>
 
         {openSections.allocation && (
           <div className="p-4 pt-1 border-t border-slate-800/60 space-y-2.5 text-xs bg-slate-950/40">
@@ -178,6 +208,7 @@ export const ExecutivePanel = ({
             </div>
 
             <button
+              data-tour-id="btn-simulate-allocation"
               onClick={() =>
                 onSendPromptToChat(
                   "Considerando nosso saldo no Money Market e os depósitos mensais de US$ 1.000 no CD, qual o melhor plano de alocação de liquidez contra o risco cambial?"
@@ -193,19 +224,28 @@ export const ExecutivePanel = ({
       </div>
 
       {/* 3. Accordion: Centros de Custo (United Airlines, Tectra, Gusto Pay) */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-sm transition">
-        <button
+      <div
+        data-tour-id="executive-panel-cost-centers"
+        className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-sm transition"
+      >
+        <div
           onClick={() => toggle("costCenters")}
-          className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-800/40 transition"
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => e.key === "Enter" && toggle("costCenters")}
+          className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-800/40 transition cursor-pointer"
         >
           <div className="flex items-center gap-2.5">
             <div className="p-1.5 bg-purple-500/10 text-purple-400 rounded-lg">
               <Layers className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-xs font-semibold text-slate-100 uppercase tracking-wider">
-                Centros de Custo &amp; Fornecedores
-              </h3>
+              <div className="flex items-center gap-1.5">
+                <h3 className="text-xs font-semibold text-slate-100 uppercase tracking-wider">
+                  Centros de Custo &amp; Fornecedores
+                </h3>
+                <ContextualHelpTooltip topicKey="cost_centers_kpi" align="left" />
+              </div>
               <span className="text-[11px] text-slate-400 font-mono">
                 Total 90d: {formatBRL(kpis.total_30d_outflows_brl)}
               </span>
@@ -216,7 +256,7 @@ export const ExecutivePanel = ({
           ) : (
             <ChevronDown className="w-4 h-4 text-slate-400" />
           )}
-        </button>
+        </div>
 
         {openSections.costCenters && (
           <div className="p-4 pt-1 border-t border-slate-800/60 space-y-2 text-xs bg-slate-950/40">
@@ -241,6 +281,7 @@ export const ExecutivePanel = ({
             ))}
 
             <button
+              data-tour-id="btn-generate-3-tables"
               onClick={() =>
                 onSendPromptToChat(
                   "Gere as 3 tabelas de padrões de gasto da empresa em BRL (categorias, fornecedores e recorrências)."
@@ -256,10 +297,16 @@ export const ExecutivePanel = ({
       </div>
 
       {/* 4. Accordion: Relatórios JSON dos Agentes de Background (Loop 1) */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-sm transition">
-        <button
+      <div
+        data-tour-id="executive-panel-reports"
+        className="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden shadow-sm transition"
+      >
+        <div
           onClick={() => toggle("reports")}
-          className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-800/40 transition"
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => e.key === "Enter" && toggle("reports")}
+          className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-800/40 transition cursor-pointer"
         >
           <div className="flex items-center gap-2.5">
             <div className="p-1.5 bg-indigo-500/10 text-indigo-400 rounded-lg">
@@ -273,6 +320,7 @@ export const ExecutivePanel = ({
                 <span className="bg-indigo-500/20 text-indigo-300 text-[9px] font-mono px-1.5 py-0.2 rounded border border-indigo-500/30">
                   Ciclo #{intelligence?.cycle_number ?? 1}
                 </span>
+                <ContextualHelpTooltip topicKey="loop1_reports_kpi" align="left" position="top" />
               </div>
               <span className="text-[11px] text-slate-400">
                 3 Agentes Assíncronos Ativos
@@ -284,7 +332,7 @@ export const ExecutivePanel = ({
           ) : (
             <ChevronDown className="w-4 h-4 text-slate-400" />
           )}
-        </button>
+        </div>
 
         {openSections.reports && (
           <div className="p-4 pt-1 border-t border-slate-800/60 space-y-3 text-xs bg-slate-950/40">
@@ -338,6 +386,7 @@ export const ExecutivePanel = ({
 
             {/* Botão para Rodar Novo Ciclo */}
             <button
+              data-tour-id="btn-run-loop1-cycle"
               onClick={onRunCycle}
               disabled={refreshing}
               className="w-full text-center text-xs py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded-lg transition font-medium flex items-center justify-center gap-2 shadow-sm"

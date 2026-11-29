@@ -74,7 +74,7 @@ DIRETRIZES FUNDAMENTAIS:
 5. NUNCA invente números fora do contexto fornecido."""
 
         if correction_feedback:
-            system_prompt += f"\n\nATENÇÃO - CORREÇÃO DO AUDITOR CARA-CRACHÁ NA TENTATIVA ANTERIOR:\n{correction_feedback}\nAjuste a resposta estritamente conforme solicitado acima."
+            system_prompt += f"\n\nATENÇÃO - CORREÇÃO DO COMPLIANCE & RISK GUARD NA TENTATIVA ANTERIOR:\n{correction_feedback}\nAjuste a resposta estritamente conforme solicitado acima."
 
         return await self.llm.generate_text(
             system_prompt=system_prompt,

@@ -3,6 +3,7 @@
 from datetime import UTC, datetime
 
 from backend.orchestrator.deterministic_guard import DeterministicGuard
+from backend.schemas.audit import ChatAttachmentPayload
 from backend.schemas.domain import FxConversionMeta, TreasuryKpiSummary
 from backend.schemas.intelligence import MarketIntelligenceReport
 from backend.schemas.session import SessionState
@@ -65,3 +66,41 @@ def test_deterministic_guard_blocks_token_leak_and_session_mismatch() -> None:
     assert res.passed is False
     assert res.session_id_verified is False
     assert res.secrets_clean is False
+
+
+def test_deterministic_guard_validates_multimodal_attachments() -> None:
+    guard = DeterministicGuard()
+    state = _build_fixture_state("sess-multi-0001")
+
+    valid_pdf = ChatAttachmentPayload(
+        filename="Proposta Centrífuga.pdf",
+        mime_type="application/pdf",
+        size_bytes=245_000,
+        kind="document",
+        text_content="Orçamento Centrífuga Industrial R$ 20.000,00",
+    )
+    res_ok = guard.validate(
+        expected_session_id="sess-multi-0001",
+        state=state,
+        draft_text="Parecer sobre R$ 20.000,00.",
+        attachment=valid_pdf,
+    )
+    assert res_ok.passed is True
+    assert res_ok.attachment_verified is True
+    assert res_ok.attachment_status == "OK"
+
+    dangerous_exe = ChatAttachmentPayload(
+        filename="malware_payload.exe",
+        mime_type="application/x-msdownload",
+        size_bytes=50_000,
+        kind="document",
+    )
+    res_blocked = guard.validate(
+        expected_session_id="sess-multi-0001",
+        state=state,
+        draft_text="Parecer sobre arquivo.",
+        attachment=dangerous_exe,
+    )
+    assert res_blocked.passed is False
+    assert res_blocked.attachment_verified is False
+    assert res_blocked.attachment_status == "BLOCKED"
