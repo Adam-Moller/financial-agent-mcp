@@ -5,9 +5,10 @@ Mounts CORS middleware, background Loop 1 watcher lifecycle, and `/api/v1` route
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+import logging
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -15,6 +16,8 @@ from fastapi.staticfiles import StaticFiles
 from backend.api.routes import alerts, chat, intelligence, mcp_status, treasury
 from backend.core.config import get_settings
 from backend.core.logging import configure_logging
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -51,18 +54,6 @@ def create_app() -> FastAPI:
     app.include_router(mcp_status.router, prefix="/api/v1")
     app.include_router(intelligence.router, prefix="/api")
 
-    # Serve compiled React frontend if present
-    dist_dir = Path(__file__).resolve().parents[1] / "frontend" / "dist"
-    if dist_dir.exists():
-        app.mount("/assets", StaticFiles(directory=str(dist_dir / "assets")), name="static_assets")
-
-        @app.get("/{full_path:path}", include_in_schema=False)
-        async def serve_spa(full_path: str):
-            file_candidate = dist_dir / full_path
-            if file_candidate.is_file():
-                return FileResponse(file_candidate)
-            return FileResponse(dist_dir / "index.html")
-
     @app.get("/health", tags=["System"])
     async def healthcheck() -> dict[str, str]:
         return {
@@ -71,6 +62,35 @@ def create_app() -> FastAPI:
             "environment": settings.app_env,
             "llm_provider": settings.resolve_active_llm_provider(),
         }
+
+    # Serve compiled React frontend if present
+    # Check both relative path from backend/main.py and container absolute path /app/frontend/dist
+    candidates = [
+        Path(__file__).resolve().parents[1] / "frontend" / "dist",
+        Path("/app/frontend/dist"),
+    ]
+    dist_dir = next((c for c in candidates if c.exists()), None)
+
+    if dist_dir and dist_dir.exists():
+        logger.info("Serving frontend from static dist directory: %s", dist_dir)
+        assets_dir = dist_dir / "assets"
+        if assets_dir.exists():
+            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="static_assets")
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        async def serve_spa(full_path: str):
+            # Avoid intercepting API routes, documentation or health endpoint
+            if full_path.startswith(("api/", "docs", "redoc", "openapi.json", "health")):
+                raise HTTPException(status_code=404, detail="Not Found")
+            file_candidate = dist_dir / full_path
+            if full_path and file_candidate.is_file():
+                return FileResponse(file_candidate)
+            index_file = dist_dir / "index.html"
+            if index_file.is_file():
+                return FileResponse(index_file)
+            raise HTTPException(status_code=404, detail="Frontend index.html not found")
+    else:
+        logger.warning("Frontend dist directory not found in candidates: %s", candidates)
 
     return app
 
